@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07594b">
+<title>YOURBRIDGE Admin Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --g:#07594b;
+ --g2:#087466;
+ --o:#f28b45;
+ --paper:#f6f5ed;
+ --ink:#20332b;
+ --mut:#7a8981;
+ --line:#e2e8df;
+ --shadow:0 10px 28px #153e2a12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font-family:Manrope,Arial;color:var(--ink)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.wrap{width:min(1200px,95%);margin:auto}
+.hero{
+ background:linear-gradient(145deg,var(--g),var(--g2));
+ color:white;border-radius:0 0 30px 30px;
+ padding:20px 18px 28px
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:900 28px "Bricolage Grotesque";letter-spacing:-1px}
+.brand span{color:var(--o)}
+.tag{font-size:9px;letter-spacing:1px;color:#d9f0e9;font-weight:800;margin-top:3px}
+.hero-copy{margin-top:25px}
+.hero-copy h1{font:800 clamp(28px,7vw,42px) "Bricolage Grotesque";margin:0}
+.hero-copy p{color:#d8eee7;font-size:13px;line-height:1.6}
+.login-card{
+ max-width:430px;margin:30px auto;background:white;
+ border-radius:22px;padding:24px;box-shadow:var(--shadow)
+}
+h2{font:800 22px "Bricolage Grotesque";margin:0 0 8px}
+h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
+.sub,.hint{font-size:12px;color:var(--mut);line-height:1.6}
+.field{margin:12px 0}
+.field label{display:block;font-size:11px;font-weight:800;margin-bottom:6px}
+.field input,.field textarea,.field select{
+ width:100%;border:1px solid var(--line);background:#fbfcfa;
+ padding:12px;border-radius:12px;outline:none;color:var(--ink)
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+ border-color:var(--g);box-shadow:0 0 0 3px #07594b12
+}
+.field textarea{min-height:75px;resize:vertical}
+.btn{
+ background:var(--g);color:white;border-radius:12px;
+ padding:12px 15px;font-weight:800;font-size:12px
+}
+.btn.light{background:#edf4ed;color:var(--g)}
+.btn.danger{background:#ffeded;color:#b43a3a}
+.btn.orange{background:var(--o);color:#fff}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+#app{padding:18px 0 50px}
+.topbar{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin-bottom:16px
+}
+.topbar .brand{font-size:23px;color:var(--g)}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:16px}
+.side{
+ background:white;border:1px solid var(--line);border-radius:18px;
+ padding:10px;height:max-content;position:sticky;top:10px
+}
+.nav{display:grid;gap:5px}
+.nav button{
+ text-align:left;background:transparent;padding:11px;
+ border-radius:11px;color:var(--mut);font-weight:800;font-size:11px
+}
+.nav button.active{background:#e9f2e9;color:var(--g)}
+.main{min-width:0}
+.welcome,.card{
+ background:white;border:1px solid var(--line);padding:17px;
+ border-radius:18px;margin-bottom:14px;box-shadow:var(--shadow)
+}
+.panel{display:none}
+.panel.active{display:block}
+.card-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-bottom:12px
+}
+.card-head h3{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{
+ background:#f4f8f2;border:1px solid var(--line);
+ border-radius:14px;padding:14px
+}
+.stat small{display:block;color:var(--mut);font-size:10px;font-weight:800}
+.stat strong{display:block;font-size:25px;color:var(--g);margin-top:4px}
+.list{display:grid;gap:9px}
+.item{
+ display:flex;align-items:center;gap:10px;
+ border:1px solid var(--line);border-radius:13px;padding:9px;
+ background:#fff
+}
+.thumb{
+ width:58px;height:58px;flex:none;border-radius:9px;
+ background:#eef2ed;display:grid;place-items:center;overflow:hidden
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.iteminfo{flex:1;min-width:0}
+.iteminfo strong{
+ font-size:12px;display:block;overflow-wrap:anywhere
+}
+.iteminfo small{
+ font-size:10px;color:var(--mut);display:block;margin-top:4px
+}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{padding:8px 9px;font-size:10px;border-radius:9px;font-weight:800}
+.upload{
+ border:1.5px dashed #b9cbbd;border-radius:13px;
+ background:#f8fbf7;padding:13px
+}
+.preview{
+ margin-top:10px;min-height:10px;max-height:220px;
+ overflow:hidden;border-radius:12px
+}
+.preview img,.preview video{
+ display:block;max-width:100%;max-height:220px;
+ border-radius:10px
+}
+.cms-section{
+ border:1px solid var(--line);border-radius:16px;
+ padding:16px;margin-bottom:14px;background:#fff
+}
+.cms-section-head{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;margin-bottom:10px
+}
+.cms-section-head h3{margin:0}
+.cms-label{
+ display:inline-block;background:#edf4ed;color:var(--g);
+ font-size:9px;font-weight:900;padding:5px 9px;border-radius:30px
+}
+.help{
+ background:#f5f8f3;border-radius:10px;padding:10px;
+ font-size:11px;line-height:1.6;color:var(--mut);margin:8px 0
+}
+.preview-card{
+ border:1px solid var(--line);border-radius:13px;
+ padding:10px;margin-top:10px;background:#fbfcfa
+}
+.preview-card img{max-width:100%;max-height:130px;object-fit:contain}
+.cms-filter{
+ display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px
+}
+.cms-filter button{
+ white-space:nowrap;background:#edf4ed;color:var(--g);
+ padding:9px 12px;border-radius:30px;font-size:10px;font-weight:900
+}
+.cms-filter button.active{background:var(--g);color:#fff}
+.toast{
+ position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+ background:#20332b;color:white;padding:12px 17px;
+ border-radius:12px;font-size:12px;font-weight:800;
+ z-index:999;max-width:90%;box-shadow:0 8px 25px #0002
+}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ .side{position:static}
+ .nav{display:flex;overflow-x:auto}
+ .nav button{white-space:nowrap}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .item{align-items:flex-start;flex-wrap:wrap}
+ .actions{width:100%;padding-left:68px}
+}
+</style>
+</head>
+
+<body>
+
+<section class="hero">
+ <div class="wrap">
+  <div class="hero-top">
+   <div>
+    <div class="brand">YOUR<span>BRIDGE</span></div>
+    <div class="tag">DISCOVER · COMPARE · ENQUIRE</div>
+   </div>
+   <div style="font-size:10px;font-weight:900;background:#ffffff20;padding:9px 12px;border-radius:30px">
+    ADMIN STUDIO
+   </div>
+  </div>
+  <div class="hero-copy">
+   <h1>YOURBRIDGE Control Center</h1>
+   <p>Manage homepage content, categories, showrooms, products and enquiries.</p>
+  </div>
+ </div>
+</section>
+
+<div class="wrap">
+
+<section id="loginView" class="login-card">
+ <h2>Admin Login</h2>
+ <p class="sub">Sign in with your Supabase admin account.</p>
+
+ <div class="field">
+  <label>Email</label>
+  <input id="email" type="email" autocomplete="username" placeholder="Admin email">
+ </div>
+
+ <div class="field">
+  <label>Password</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password">
+ </div>
+
+ <div id="loginError" class="sub" style="color:#bd3333"></div>
+ <button class="btn full" id="loginBtn" onclick="login()">Login to YOURBRIDGE</button>
+</section>
+
+<section id="app" class="hidden">
+
+ <div class="topbar">
+  <div>
+   <div class="brand">YOUR<span>BRIDGE</span> <small style="font:800 12px Manrope;color:#718078">ADMIN</small></div>
+   <div class="sub" id="signedIn"></div>
+  </div>
+  <button class="btn light" onclick="logout()">Sign out</button>
+ </div>
+
+ <div class="layout">
+
+  <aside class="side">
+   <nav class="nav">
+    <button class="active" onclick="page('dashboard',this)">📊 Dashboard</button>
+    <button onclick="page('categories',this)">🗂 Categories</button>
+    <button onclick="page('showrooms',this)">🏬 Showrooms</button>
+    <button onclick="page('branches',this)">📍 Branches</button>
+    <button onclick="page('products',this)">📦 Products</button>
+    <button onclick="page('enquiries',this)">✉️ Enquiries</button>
+     <button onclick="page('distribution',this)">📨 Enquiry Distribution</button>
+    <button onclick="page('homepage',this)">🖼 Homepage Studio</button>
+   </nav>
+  </aside>
+
+  <main class="main">
+
+   <div class="welcome">
+    <h2 id="pageTitle">Dashboard</h2>
+    <div class="sub">Manage your YOURBRIDGE platform.</div>
+   </div>
+
+   <div class="panel active" id="dashboardPanel">
+    <div class="stats">
+     <div class="stat"><small>Categories</small><strong id="nCategories">0</strong></div>     <div class="stat"><small>Showrooms</small><strong id="nShowrooms">0</strong></div>
+     <div class="stat"><small>Enquiries</small><strong id="nEnquiries">0</strong></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+     <h3>Quick Overview</h3>
+     <p class="sub">Add categories first, then showrooms and their products.</p>
+     <button class="btn light" onclick="refreshAll()">Refresh Data</button>
+    </div>
+   </div>
+
+   <div class="panel" id="categoriesPanel">
+    <div class="card">
+     <h3>Add / Edit Category</h3>
+     <form id="categoryForm" onsubmit="saveCategory(event)">
+      <input type="hidden" id="categoryId">
+      <div class="field"><label>Category Name *</label><input id="categoryName" required placeholder="Home Appliances"></div>
+      <div class="field"><label>Parent Category</label><select id="categoryParent"><option value="">— Main Category (no parent) —</option></select><small class="hint">Leave empty for a Main Category. Select a parent to create a Subcategory.</small></div>
+      <div class="grid2">
+       <div class="field"><label>Slug *</label><input id="categorySlug" required placeholder="home-appliances"></div>
+       <div class="field"><label>Display Order</label><input id="categoryOrder" type="number" value="0"></div>
+      </div>
+      <div class="field"><label>Category Image URL</label><input id="categoryImage" type="url"></div>
+      <div class="field"><label>Status</label><select id="categoryActive"><option value="true">Published</option><option value="false">Hidden</option></select></div>
+      <button class="btn">Save Category</button>
+      <button class="btn light" type="button" onclick="resetForm('categoryForm')">Clear</button>
+     </form>
+    </div>
+    <div class="card"><h3>Categories</h3><div id="categoryList" class="list"></div></div>
+   </div>
+
+   <div class="panel" id="showroomsPanel">
+    <div class="card">
+     <h3>Add / Edit Showroom</h3>
+     <form id="showroomForm" onsubmit="saveShowroom(event)">
+      <input type="hidden" id="showroomId">
+      <div class="field"><label>Showroom Name *</label><input id="showroomName" required></div>
+      <div class="field"><label>Main Category *</label><select id="showroomMainCategory" required onchange="updateShowroomSubcategories()"><option value="">Select Main Category</option></select></div>
+      <div class="field"><label>Subcategory (Optional)</label><select id="showroomCategory"><option value="">Select Subcategory (Optional)</option></select></div>
+      <div class="field"><label>Description</label><textarea id="showroomDescription"></textarea></div>
+      <div class="grid2">
+       <div class="field"><label>Phone</label><input id="showroomPhone"></div>
+       <div class="field"><label>WhatsApp</label><input id="showroomWhatsApp"></div>
+      </div>
+      <div class="field"><label>Address</label><textarea id="showroomAddress"></textarea></div>
+      <div class="grid2">
+       <div class="field"><label>Area</label><input id="showroomArea"></div>
+       <div class="field"><label>Pincode</label><input id="showroomPincode" inputmode="numeric" maxlength="6"></div>
+      </div>
+      <div class="grid2">
+       <div class="field"><label>City</label><input id="showroomCity" value="Chennai"></div>
+       
+<div class="field">
+  <label>Showroom Image Upload</label>
+  <input
+    id="showroomImage"
+    type="file"
+    accept="image/*"
+    onchange="previewFile(this,'showroomImagePreview')"
+  >
+  <small class="hint">Image automatically compresses below 500 KB.</small>
+  <div class="preview" id="showroomImagePreview"></div>
+</div>
+
+      </div>
+      <div class="field"><label>Status</label><select id="showroomActive"><option value="true">Published</option><option value="false">Hidden</option></select></div>
+      <button class="btn">Save Showroom</button>
+      <button class="btn light" type="button" onclick="resetForm('showroomForm')">Clear</button>
+     </form>
+    </div>
+    <div class="card"><h3>Showrooms</h3><div id="showroomList" class="list"></div></div>
+   </div>
+
+   <div class="panel" id="branchesPanel">
+    <div class="card">
+     <h3>Add / Edit Branch</h3>
+     <form id="branchForm" onsubmit="saveBranch(event)">
+      <input type="hidden" id="branchId">
+      <div class="field"><label>Showroom *</label><select id="branchShowroom" required></select></div>
+      <div class="field"><label>Branch Name</label><input id="branchName" placeholder="Anna Nagar Branch"></div>
+      <div class="field"><label>Address</label><textarea id="branchAddress"></textarea></div>
+      <div class="grid2">
+       <div class="field"><label>Area</label><input id="branchArea"></div>
+       <div class="field"><label>Pincode</label><input id="branchPincode" maxlength="6"></div>
+      </div>
+      <div class="grid2">
+       <div class="field"><label>City</label><input id="branchCity" value="Chennai"></div>
+       <div class="field"><label>Phone</label><input id="branchPhone"></div>
+      </div>
+      <button class="btn">Save Branch</button>
+      <button class="btn light" type="button" onclick="resetForm('branchForm')">Clear</button>
+     </form>
+    </div>
+    <div class="card"><h3>Branches</h3><div id="branchList" class="list"></div></div>
+   </div>
+
+   <div class="panel" id="productsPanel">
+    <div class="card">
+     <h3>Add / Edit Product</h3>
+     <form id="productForm" onsubmit="saveProduct(event)">
+      <input type="hidden" id="productId">
+      <div class="field"><label>Showroom *</label><select id="productShowroom" required></select></div>
+      <div class="field"><label>Product Name *</label><input id="productName" required></div>
+      <div class="field"><label>Description</label><textarea id="productDescription"></textarea></div>
+      <div class="grid2">
+       <div class="field"><label>Price (₹)</label><input id="productPrice" type="number" min="0" step=".01"></div>
+       <div class="field"><label>Offer Price (₹)</label><input id="productOffer" type="number" min="0" step=".01"></div>
+      </div>
+      <div class="field"><label>Product Image URL</label><input id="productImage" type="url"></div>
+      <div class="field"><label>Status</label><select id="productActive"><option value="true">Published</option><option value="false">Hidden</option></select></div>
+      <button class="btn">Save Product</button>
+      <button class="btn light" type="button" onclick="resetForm('productForm')">Clear</button>
+     </form>
+    </div>
+    <div class="card"><h3>Products</h3><div id="productList" class="list"></div></div>
+   </div>
+
+   <div class="panel" id="enquiriesPanel">
+    <div class="card">
+     <div class="card-head">
+      <h3>Customer Enquiries</h3>
+      <button class="btn light" onclick="loadEnquiries()">Refresh</button>
+     </div>
+     <div id="enquiryList" class="list"></div>
+    </div>
+   </div>  
+
+    <div class="panel" id="distributionPanel">
+  <div class="card">
+    <div class="card-head">
+      <h3>Enquiry Distribution</h3>
+      <button class="btn light" onclick="loadDistribution()">
+        Refresh
+      </button>
+    </div>
+
+    <p class="hint">
+      View customer enquiries category-wise and track showroom follow-ups.
+    </p>
+
+    <div id="distributionCategories" class="list">
+      <p class="hint">Loading categories...</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <button class="btn light" onclick="backToDistributionCategories()">
+      ← Back to Categories
+    </button>
+
+    <h3 id="distributionTitle" style="margin-top:15px">
+      Category Enquiries
+    </h3>
+
+    <div id="distributionEnquiries" class="list"></div>
+  </div>
+    </div>
+    <div class="panel" id="homepagePanel">
+
+     
+
+    <div class="welcome">
+     <h2>Homepage Content Studio</h2>
+     <p class="sub">Manage every section of the YOURBRIDGE homepage separately.</p>
+    </div>
+
+    <div class="cms-filter" id="cmsFilters">
+     <button class="active" onclick="showCmsSection('hero',this)">Hero</button>
+     <button onclick="showCmsSection('video',this)">Video</button>
+     <button onclick="showCmsSection('videoLink',this)">Video Website Link</button>
+     <button onclick="showCmsSection('ticker',this)">Scrolling Text</button>
+     <button onclick="showCmsSection('banner',this)">Banners</button>
+     <button onclick="showCmsSection('logo',this)">Brand Logos</button>
+     <button onclick="showCmsSection('website',this)">Featured Websites</button>
+     <button onclick="showCmsSection('all',this)">All Content</button>
+    </div>
+
+    <!-- HERO -->
+    <div class="cms-section" id="cmsHero">
+     <div class="cms-section-head">
+      <h3>Hero Image</h3>
+      <span class="cms-label">HOMEPAGE HERO</span>
+     </div>
+     <p class="help">Upload the main homepage hero poster. Image is automatically compressed below 500 KB.</p>
+
+     <form onsubmit="saveMedia(event,'hero')">
+      <div class="field"><label>Hero Title</label><input name="title" placeholder="Discover better choices"></div>
+      <div class="field"><label>Hero Caption</label><textarea name="caption" placeholder="Optional supporting text"></textarea></div>
+      <div class="field"><label>Hero Image *</label><input name="file" type="file" accept="image/*" required onchange="previewFile(this,'heroPreview')"></div>
+      <div class="preview" id="heroPreview"></div>
+      <button class="btn">Publish Hero</button>
+     </form>
+    </div>
+
+    <!-- VIDEO -->
+    <div class="cms-section hidden" id="cmsVideo">
+     <div class="cms-section-head">
+      <h3>Homepage Video</h3>
+      <span class="cms-label">VIDEO</span>
+     </div>
+     <p class="help">Upload MP4 or WebM video. Maximum file size: 50 MB.</p>
+
+     <form onsubmit="saveMedia(event,'video')">
+      <div class="field"><label>Video Title</label><input name="title" placeholder="Featured video"></div>
+      <div class="field"><label>Video Description</label><textarea name="caption" placeholder="Optional description"></textarea></div>
+      <div class="field"><label>Video File *</label><input name="file" type="file" accept="video/mp4,video/webm" required onchange="previewFile(this,'videoPreview')"></div>
+      <div class="preview" id="videoPreview"></div>
+      <button class="btn">Publish Video</button>
+     </form>
+    </div>
+
+    <!-- VIDEO WEBSITE LINK -->
+    <div class="cms-section hidden" id="cmsVideoLink">
+     <div class="cms-section-head">
+      <h3>Video Website Link</h3>
+      <span class="cms-label">VIDEO CARD LINK</span>
+     </div>
+     <p class="help">Add the website link associated with the homepage video section. This uses the existing featured_website content type for compatibility with the current homepage.</p>
+
+
+<form onsubmit="saveWebsiteLink(event)">
+  <div class="field">
+    <label>Website Name *</label>
+    <input name="title" required placeholder="Pyncode.in">
+  </div>
+
+  <div class="field">
+    <label>Website Tagline / Description</label>
+    <input name="caption" placeholder="Pynd Everything Near You">
+  </div>
+
+  <div class="field">
+    <label>Location</label>
+    <input name="location" placeholder="Chennai">
+  </div>
+
+  <div class="field">
+    <label>Website URL *</label>
+    <input name="link" type="url" required placeholder="https://example.com">
+  </div>
+
+  <div class="field">
+    <label>Website Logo *</label>
+    <input name="file" type="file" accept="image/*" required onchange="previewFile(this,'videoWebsiteLogoPreview')">
+  </div>
+
+  <div class="preview" id="videoWebsiteLogoPreview"></div>
+
+  <button class="btn">Publish Video Website Link</button>
+</form>
+
+    </div>
+
+    <!-- SCROLLING TEXT -->
+    <div class="cms-section hidden" id="cmsTicker">
+     <div class="cms-section-head">
+      <h3>Scrolling Text</h3>
+      <span class="cms-label">TICKER</span>
+     </div>
+     <p class="help">Update the moving announcement text on the homepage.</p>
+
+     <form onsubmit="saveTicker(event)">
+      <div class="field"><label>Scrolling Text *</label><textarea id="tickerText" required placeholder="Discover. Compare. Enquire."></textarea></div>
+      <button class="btn">Publish Scrolling Text</button>
+     </form>
+    </div>
+
+    <!-- BANNERS -->
+    <div class="cms-section hidden" id="cmsBanner">
+     <div class="cms-section-head">
+      <h3>Homepage Banners</h3>
+      <span class="cms-label">BANNERS</span>
+     </div>
+     <p class="help">Upload promotional banners. You can add multiple banners. Images are compressed below 500 KB.</p>
+
+     <form onsubmit="saveMedia(event,'banner')">
+      <div class="field"><label>Banner Title</label><input name="title" placeholder="Special promotion"></div>
+      <div class="field"><label>Banner Caption</label><input name="caption" placeholder="Optional caption"></div>
+      <div class="field"><label>Click Website URL</label><input name="link" type="url" placeholder="https://example.com"></div>
+      <div class="field"><label>Banner Image *</label><input name="file" type="file" accept="image/*" required onchange="previewFile(this,'bannerPreview')"></div>
+      <div class="preview" id="bannerPreview"></div>
+      <button class="btn">Publish Banner</button>
+     </form>
+    </div>
+
+    <!-- BRAND LOGOS -->
+    <div class="cms-section hidden" id="cmsLogo">
+     <div class="cms-section-head">
+      <h3>Brand Logos</h3>
+      <span class="cms-label">LOGO STRIP</span>
+     </div>
+     <p class="help">Upload brand logos for the scrolling brand-logo section.</p>
+
+     <form onsubmit="saveMedia(event,'brand_logo')">
+      <div class="field"><label>Brand Name *</label><input name="title" required placeholder="Brand name"></div>
+      <div class="field"><label>Brand Website URL</label><input name="link" type="url" placeholder="https://brand.com"></div>
+      <div class="field"><label>Logo Image *</label><input name="file" type="file" accept="image/*" required onchange="previewFile(this,'logoPreview')"></div>
+      <div class="preview" id="logoPreview"></div>
+      <button class="btn">Publish Brand Logo</button>
+     </form>
+    </div>
+
+    <!-- FEATURED WEBSITES -->
+    <div class="cms-section hidden" id="cmsWebsite">
+     <div class="cms-section-head">      <h3>Featured Websites</h3>
+      <span class="cms-label">WEBSITE LINKS</span>
+     </div>
+     <p class="help">Add external websites to the homepage featured websites section.</p>
+
+     <form onsubmit="saveMedia(event,'featured_website')">
+      <div class="field"><label>Website Name *</label><input name="title" required placeholder="Website name"></div>
+      <div class="field"><label>Website Description</label><textarea name="caption" placeholder="Short description"></textarea></div>
+      <div class="field"><label>Website URL *</label><input name="link" type="url" required placeholder="https://example.com"></div>
+      <div class="field"><label>Website Logo (optional)</label><input name="file" type="file" accept="image/*" onchange="previewFile(this,'websitePreview')"></div>
+      <div class="preview" id="websitePreview"></div>
+      <button class="btn">Publish Featured Website</button>
+     </form>
+    </div>
+
+    <!-- ALL CONTENT -->
+    <div class="cms-section hidden" id="cmsAll">
+     <div class="cms-section-head">
+      <h3>All Homepage Content</h3>
+      <button class="btn light" type="button" onclick="loadCms()">Refresh</button>
+     </div>
+     <p class="help">Edit, hide, publish or delete your homepage content here.</p>
+     <div id="cmsList" class="list"></div>
+    </div>
+
+   </div>
+
+  </main>
+ </div>
+</section>
+
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>// =====================================
+// YOURBRIDGE SUPABASE CONNECTION
+// =====================================
+
+const SUPABASE_URL = "https://sfjmpdtcxiszcfofgstb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WVFlMOM9ld-xzlKdQUTfzQ_IoCKue2C";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let categories = [];
+let showrooms = [];
+let branches = [];
+let products = [];
+let enquiries = [];
+let cmsRows = [];
+
+let toastTimer = null;
+let activeCmsSection = "hero";
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+}[char]));
+
+function toast(message){
+ const box = $("toast");
+ box.textContent = message;
+ box.classList.remove("hidden");
+
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => box.classList.add("hidden"),3500);
+}
+
+// =====================================
+// NAVIGATION
+// =====================================
+
+function page(name,button){
+ document.querySelectorAll(".nav button").forEach(x => x.classList.remove("active"));
+ if(button) button.classList.add("active");
+
+ document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+
+ const panel = $(name + "Panel");
+ if(panel) panel.classList.add("active");
+
+ $("pageTitle").textContent = ({
+  dashboard:"Dashboard",
+  categories:"Categories",
+  showrooms:"Showrooms",
+  branches:"Branches",
+  products:"Products",
+  enquiries:"Enquiries",
+   distribution:"Enquiry Distribution",
+  homepage:"Homepage Studio"
+ })[name] || "Dashboard";
+  if (name === "distribution") {
+  loadDistribution();
+  }
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// =====================================
+// HOMEPAGE SECTION NAVIGATION
+// =====================================
+
+function showCmsSection(name,button){
+ activeCmsSection = name;
+
+ document.querySelectorAll("#cmsFilters button").forEach(x => x.classList.remove("active"));
+ if(button) button.classList.add("active");
+
+ const sections = {
+  hero:"cmsHero",
+  video:"cmsVideo",
+  videoLink:"cmsVideoLink",
+  ticker:"cmsTicker",
+  banner:"cmsBanner",
+  logo:"cmsLogo",
+  website:"cmsWebsite",
+  all:"cmsAll"
+ };
+
+ Object.values(sections).forEach(id => $(id).classList.add("hidden"));
+ $(sections[name]).classList.remove("hidden");
+
+ if(name === "all") loadCms();
+}
+
+// =====================================
+// LOGIN / LOGOUT
+// =====================================
+
+async function login(){
+ const button = $("loginBtn");
+ button.disabled = true;
+ $("loginError").textContent = "";
+
+ try{
+  const {data,error} = await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+
+  if(error) throw error;
+  if(!data.session) throw new Error("Login session missing");
+
+  await showApp(data.session);
+
+ }catch(error){
+  $("loginError").textContent = error.message;
+ }finally{
+  button.disabled = false;
+ }
+}
+
+async function showApp(session){
+ $("loginView").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("signedIn").textContent = "Signed in: " + (session.user.email || "");
+ await refreshAll();
+}
+
+async function logout(){
+ const {error} = await db.auth.signOut();
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ $("app").classList.add("hidden");
+ $("loginView").classList.remove("hidden");
+ $("password").value = "";
+}
+
+db.auth.getSession().then(({data,error}) => {
+ if(error){
+  console.error(error);
+  return;
+ }
+
+ if(data.session) showApp(data.session);
+});
+
+// =====================================
+// LOAD DATABASE TABLES
+// =====================================
+
+async function refreshAll(){
+ try{
+  const [c,s,b,p] = await Promise.all([
+   db.from("yb_categories").select("*").order("display_order"),
+   db.from("yb_showrooms").select("*").order("created_at",{ascending:false}),
+   db.from("yb_branches").select("*").order("created_at",{ascending:false}),
+   db.from("yb_products").select("*").order("created_at",{ascending:false})
+  ]);
+
+  for(const result of [c,s,b,p]){
+   if(result.error) throw result.error;
+  }
+
+  categories = c.data || [];
+  showrooms = s.data || [];
+  branches = b.data || [];
+  products = p.data || [];
+
+  renderAll();
+
+  await loadEnquiries();
+  await loadCms();
+
+ }catch(error){
+  toast("Database error: " + error.message);
+ }
+}
+
+// =====================================
+// RENDER DATABASE RECORDS
+// =====================================
+
+function renderAll(){
+ $("nCategories").textContent = categories.length;
+ $("nShowrooms").textContent = showrooms.length;
+
+ $("categoryList").innerHTML = categories.map(x => {
+  const parent = categories.find(c => c.id === x.parent_id);
+  return item((parent ? "↳ " : "") + x.name,
+   parent ? parent.name + " · " + x.slug : "Main Category · " + x.slug,
+   x.id,"category");
+ }).join("") || "<p class='hint'>No categories added.</p>";
+
+ $("showroomList").innerHTML = showrooms.map(x =>
+  item(
+   x.name,
+   [
+    categories.find(c => c.id === x.category_id)?.name,
+    x.area,
+    x.city
+   ].filter(Boolean).join(" · "),
+   x.id,
+   "showroom"
+  )
+ ).join("") || "<p class='hint'>No showrooms added.</p>";
+
+ $("branchList").innerHTML = branches.map(x =>
+  item(
+   x.branch_name || "Branch",
+   showrooms.find(s => s.id === x.showroom_id)?.name || "",
+   x.id,
+   "branch"
+  )
+ ).join("") || "<p class='hint'>No branches added.</p>";
+
+ $("productList").innerHTML = products.map(x =>
+  item(
+   x.name,
+   showrooms.find(s => s.id === x.showroom_id)?.name || "",
+   x.id,
+   "product"
+  )
+ ).join("") || "<p class='hint'>No products added.</p>"; const mainCategories = categories.filter(x => !x.parent_id);
+ $("categoryParent").innerHTML = '<option value="">— Main Category (no parent) —</option>' +
+  mainCategories.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+
+ $("showroomMainCategory").innerHTML = '<option value="">Select Main Category</option>' +
+  mainCategories.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+ updateShowroomSubcategories();
+
+ $("branchShowroom").innerHTML = showrooms.map(x =>
+  `<option value="${esc(x.id)}">${esc(x.name)}</option>`
+ ).join("");
+
+ $("productShowroom").innerHTML = showrooms.map(x =>
+  `<option value="${esc(x.id)}">${esc(x.name)}</option>`
+ ).join("");
+}
+
+function updateShowroomSubcategories(selectedId = ""){
+ const mainId = $("showroomMainCategory").value;
+ const subcategories = categories.filter(x => x.parent_id === mainId);
+ $("showroomCategory").innerHTML = '<option value="">Select Subcategory</option>' +
+  subcategories.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+ if(selectedId && subcategories.some(x => x.id === selectedId)){
+  $("showroomCategory").value = selectedId;
+ }
+}
+
+function item(title,sub,id,type){
+ return `
+ <div class="item">
+  <div class="thumb">▣</div>
+  <div class="iteminfo">
+   <strong>${esc(title)}</strong>
+   <small>${esc(sub)}</small>
+  </div>
+  <div class="actions">
+   <button class="btn light" onclick="editItem('${type}','${id}')">Edit</button>
+   <button class="btn danger" onclick="deleteItem('${type}','${id}')">Delete</button>
+  </div>
+ </div>`;
+}
+
+function resetForm(id){
+ const form = $(id);
+ form.reset();
+
+ const hidden = form.querySelector('input[type="hidden"]');
+ if(hidden) hidden.value = "";
+
+ if(id === "categoryForm"){
+  $("categoryParent").value = "";
+ }
+ if(id === "showroomForm"){
+  $("showroomMainCategory").value = "";
+  updateShowroomSubcategories();
+ }
+}
+
+// =====================================
+// SAVE CATEGORY
+// =====================================
+
+async function saveCategory(e){
+ e.preventDefault();
+
+ const id = $("categoryId").value;
+
+ const payload = {
+  name:$("categoryName").value.trim(),
+  slug:$("categorySlug").value.trim().toLowerCase().replace(/\s+/g,"-"),
+  parent_id:$("categoryParent").value || null,
+  image_url:$("categoryImage").value.trim() || null,
+  display_order:Number($("categoryOrder").value) || 0,
+  is_active:$("categoryActive").value === "true"
+ };
+
+ await saveRow("yb_categories",id,payload,"Category","categoryForm");
+}
+
+// =====================================
+// SAVE SHOWROOM
+// =====================================
+
+
+async function saveShowroom(e) {
+  e.preventDefault();
+
+  const id = $("showroomId").value;
+  const file = $("showroomImage").files?.[0] || null;
+
+  const submitButton = $("showroomForm").querySelector("button");
+  submitButton.disabled = true;
+
+  try {
+    const existingShowroom = showrooms.find(x => x.id === id);
+
+    // Keep existing image when editing without selecting a new one
+    let imageUrl = existingShowroom?.image_url || null;
+
+    // Existing uploadMedia() automatically compresses images below 500 KB
+    if (file) {
+      imageUrl = await uploadMedia(file, "showroom");
+    }
+
+    const payload = {
+      name: $("showroomName").value.trim(),
+      category_id: $("showroomCategory").value || $("showroomMainCategory").value,
+      description: $("showroomDescription").value.trim(),
+      phone: $("showroomPhone").value.trim(),
+      whatsapp: $("showroomWhatsApp").value.trim(),
+      address: $("showroomAddress").value.trim(),
+      area: $("showroomArea").value.trim(),
+      pincode: $("showroomPincode").value.trim(),
+      city: $("showroomCity").value.trim() || "Chennai",
+      image_url: imageUrl,
+      is_active: $("showroomActive").value === "true"
+    };
+
+    const result = id
+      ? await db.from("yb_showrooms").update(payload).eq("id", id)
+      : await db.from("yb_showrooms").insert(payload);
+
+    if (result.error) throw result.error;
+
+    // Delete old showroom image after successful replacement
+if (
+  id &&
+  file &&
+  existingShowroom?.image_url &&
+  existingShowroom.image_url !== imageUrl
+) {
+  try {
+    const url = new URL(existingShowroom.image_url);
+    const marker = "/storage/v1/object/public/yourbridge-homepage/";
+    const position = url.pathname.indexOf(marker);
+
+    if (position !== -1) {
+      const oldPath = decodeURIComponent(
+        url.pathname.substring(position + marker.length)
+      );
+
+      const { error: deleteError } = await db.storage
+        .from("yourbridge-homepage")
+        .remove([oldPath]);
+
+      if (deleteError) throw deleteError;
+    }
+  } catch (cleanupError) {
+    console.error("Old showroom image cleanup:", cleanupError);
+    toast("Showroom saved, but old image cleanup failed.");
+  }
+}
+
+    toast("Showroom saved successfully");
+
+    resetForm("showroomForm");
+    await refreshAll();
+
+  } catch (error) {
+    toast("Showroom error: " + error.message);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
+
+// =====================================
+// SAVE BRANCH
+// =====================================
+
+async function saveBranch(e){
+ e.preventDefault();
+
+ const id = $("branchId").value;
+
+ const payload = {
+  showroom_id:$("branchShowroom").value,
+  branch_name:$("branchName").value.trim(),
+  address:$("branchAddress").value.trim(),
+  area:$("branchArea").value.trim(),
+  pincode:$("branchPincode").value.trim(),
+  city:$("branchCity").value.trim() || "Chennai",
+  phone:$("branchPhone").value.trim()
+ };
+
+ await saveRow("yb_branches",id,payload,"Branch","branchForm");
+}
+
+// =====================================
+// SAVE PRODUCT
+// =====================================
+
+async function saveProduct(e){
+ e.preventDefault();
+
+ const id = $("productId").value;
+ const showroom = showrooms.find(x => x.id === $("productShowroom").value);
+
+ const payload = {
+  showroom_id:$("productShowroom").value,
+  category_id:showroom?.category_id || null,
+  name:$("productName").value.trim(),
+  description:$("productDescription").value.trim(),
+  price:$("productPrice").value ? Number($("productPrice").value) : null,
+  offer_price:$("productOffer").value ? Number($("productOffer").value) : null,
+  image_url:$("productImage").value.trim() || null,
+  is_active:$("productActive").value === "true"
+ };
+
+ await saveRow("yb_products",id,payload,"Product","productForm");
+}
+
+// =====================================
+// COMMON SAVE FUNCTION
+// =====================================
+
+async function saveRow(table,id,payload,label,formId){
+ try{
+  const result = id
+   ? await db.from(table).update(payload).eq("id",id)
+   : await db.from(table).insert(payload);
+
+  if(result.error) throw result.error;
+
+  toast(label + " saved successfully");
+  resetForm(formId);
+  await refreshAll();
+
+ }catch(error){
+  toast(label + " error: " + error.message);
+ }
+}
+
+// =====================================
+// EDIT RECORD
+// =====================================
+
+function editItem(type,id){
+ const collections = {
+  category:categories,
+  showroom:showrooms,
+  branch:branches,
+  product:products
+ };
+
+ const data = collections[type]?.find(x => x.id === id);
+ if(!data) return;
+
+ const maps = {
+  category:{
+   categoryId:"id",
+   categoryName:"name",
+   categorySlug:"slug",
+   categoryParent:"parent_id",
+   categoryImage:"image_url",
+   categoryOrder:"display_order",
+   categoryActive:"is_active"
+  },
+  showroom:{
+   showroomId:"id",
+   showroomName:"name",
+   showroomCategory:"category_id",
+   showroomDescription:"description",
+   showroomPhone:"phone",
+   showroomWhatsApp:"whatsapp",
+   showroomAddress:"address",
+   showroomArea:"area",
+   showroomPincode:"pincode",
+   showroomCity:"city",
+   showroomActive:"is_active"
+  },
+  branch:{
+   branchId:"id",
+   branchShowroom:"showroom_id",
+   branchName:"branch_name",
+   branchAddress:"address",
+   branchArea:"area",
+   branchPincode:"pincode",
+   branchCity:"city",
+   branchPhone:"phone"
+  },
+  product:{
+   productId:"id",
+   productShowroom:"showroom_id",
+   productName:"name",
+   productDescription:"description",
+   productPrice:"price",
+   productOffer:"offer_price",
+   productImage:"image_url",
+   productActive:"is_active"
+  }
+ };
+
+ Object.entries(maps[type]).forEach(([element,key]) => {
+  if($(element)) $(element).value = data[key] ?? "";
+ });
+
+if(type === "showroom"){
+  const assignedCategory = categories.find(c => c.id === data.category_id);
+  const parentId = assignedCategory?.parent_id || "";
+
+  $("showroomMainCategory").value = parentId;
+  updateShowroomSubcategories(parentId ? data.category_id : "");
+
+  const preview = $("showroomImagePreview");
+  preview.innerHTML = "";
+
+  if(data.image_url){
+    const img = document.createElement("img");
+    img.src = data.image_url;
+    img.style.width = "120px";
+    img.style.height = "90px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "12px";
+    preview.appendChild(img);
+  }
+}
+
+ page({
+  category:"categories",
+  showroom:"showrooms",
+  branch:"branches",
+  product:"products"
+ }[type]);
+}
+
+// =====================================
+// DELETE RECORD
+// =====================================
+
+
+async function deleteItem(type, id) {
+  const message = type === "showroom"
+    ? "Showroom, Branches, Products and Enquiries அனைத்தும் நிரந்தரமாக delete ஆகும். Continue?"
+    : "Are you sure you want to delete this item?";
+
+  if (!confirm(message)) return;
+
+  try {
+    if (type === "showroom") {
+      const showroom = showrooms.find(x => x.id === id);
+      const imageUrl = showroom?.image_url;
+
+      const { data, error } = await db.rpc(
+        "delete_yourbridge_showroom",
+        { p_showroom_id: id }
+      );
+
+      if (error) throw error;
+      if (!data?.success) throw new Error("Showroom deletion failed");
+
+      // Remove showroom image from Storage
+      if (imageUrl) {
+        try {
+          const url = new URL(imageUrl);
+          const marker = "/storage/v1/object/public/yourbridge-homepage/";
+          const position = url.pathname.indexOf(marker);
+
+          if (position !== -1) {
+            const path = decodeURIComponent(
+              url.pathname.substring(position + marker.length)
+            );
+
+            const { error: storageError } = await db.storage
+              .from("yourbridge-homepage")
+              .remove([path]);
+
+            if (storageError) throw storageError;
+          }
+        } catch (storageError) {
+          console.error("Image deletion failed:", storageError);
+          toast("Records deleted. Image cleanup failed.");
+          await refreshAll();
+          return;
+        }
+      }
+
+      toast("Showroom and related records deleted!");
+      await refreshAll();
+      return;
+    }
+
+    const tables = {
+      category: "yb_categories",
+      branch: "yb_branches",
+      product: "yb_products"
+    };
+
+    const table = tables[type];
+    if (!table) return;
+
+    const { error } = await db
+      .from(table)
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    toast("Deleted successfully");
+    await refreshAll();
+
+  } catch (error) {
+    toast("Delete error: " + error.message);
+  }
+}
+
+// =====================================
+// CUSTOMER ENQUIRIES
+// =====================================
+
+async function loadEnquiries(){
+ const {data,error} = await db.from("yb_enquiries")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(200);
+
+ if(error){
+  toast("Enquiry error: " + error.message);
+  return;
+ }
+
+ enquiries = data || [];
+ $("nEnquiries").textContent = enquiries.length;
+
+ $("enquiryList").innerHTML = enquiries.map(x => `
+  <div class="item">
+   <div class="iteminfo">
+    <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
+    <small>${esc(showrooms.find(s => s.id === x.showroom_id)?.name || "Showroom")}</small>
+    <small>Phone: ${esc(x.customer_phone)}</small>
+    <small>Address: ${esc(x.customer_address)}</small>
+    <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
+   </div>
+  </div>
+ `).join("") || "<p class='hint'>No enquiries yet.</p>";
+}
+
+  // =====================================
+// ENQUIRY DISTRIBUTION
+// =====================================
+
+let distributionSelectedCategory = null;
+
+async function loadDistribution() {
+  const box = $("distributionCategories");
+
+  box.innerHTML = "<p class='hint'>Loading...</p>";
+
+  try {
+    const { data, error } = await db
+      .from("yb_enquiries")
+      .select("category_id");
+
+    if (error) throw error;
+
+    const counts = {};
+
+    (data || []).forEach(x => {
+      if (x.category_id) {
+        counts[x.category_id] = (counts[x.category_id] || 0) + 1;
+      }
+    });
+
+    box.innerHTML = categories
+      .filter(c => counts[c.id])
+      .map(c => `
+        <div class="item">
+          <div class="iteminfo">
+            <strong>${esc(c.name)}</strong>
+            <small>${counts[c.id]} Customer Enquiries</small>
+          </div>
+          <button class="btn light"
+            onclick="openDistributionCategory('${c.id}')">
+            View
+          </button>
+        </div>
+      `).join("") || "<p class='hint'>No enquiries found.</p>";
+
+  } catch (error) {
+    box.innerHTML =
+      "<p class='hint'>Error: " + esc(error.message) + "</p>";
+  }
+}
+
+async function openDistributionCategory(categoryId) {
+  distributionSelectedCategory = categoryId;
+
+  const category = categories.find(c => c.id === categoryId);
+
+  $("distributionTitle").textContent =
+    (category?.name || "Category") + " Enquiries";
+
+  const box = $("distributionEnquiries");
+  box.innerHTML = "<p class='hint'>Loading enquiries...</p>";
+
+  try {
+    const { data, error } = await db
+      .from("yb_enquiries")
+      .select("*")
+      .eq("category_id", categoryId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    box.innerHTML = (data || []).map(x => `
+      <div class="item">
+        <div class="iteminfo">
+          <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
+          <small>Phone: ${esc(x.customer_phone)}</small>
+          <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
+          <small>Enquiry Status: ${esc(x.enquiry_status || "New")}</small>
+        </div>
+      </div>
+    `).join("") || "<p class='hint'>No enquiries found.</p>";
+
+  } catch (error) {
+    box.innerHTML =
+      "<p class='hint'>Error: " + esc(error.message) + "</p>";
+  }
+}
+
+function backToDistributionCategories() {
+  distributionSelectedCategory = null;
+  $("distributionEnquiries").innerHTML = "";
+  $("distributionTitle").textContent = "Category Enquiries";
+  loadDistribution();
+}
+// =====================================
+// IMAGE COMPRESSION BELOW 500 KB
+// =====================================
+
+async function compress(file){
+ const image = await new Promise((resolve,reject) => {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+
+  img.onload = () => {
+   URL.revokeObjectURL(url);
+   resolve(img);
+  };
+
+  img.onerror = () => {
+   URL.revokeObjectURL(url);
+   reject(new Error("Unable to read image"));
+  };
+
+  img.src = url;
+ });
+
+ let width = image.naturalWidth;
+ let height = image.naturalHeight;
+
+ if(Math.max(width,height) > 1800){
+  const ratio = 1800 / Math.max(width,height);
+  width = Math.round(width * ratio);
+  height = Math.round(height * ratio);
+ }
+
+ const canvas = document.createElement("canvas");
+ let blob = null;
+
+ for(let quality = .86; quality >= .30; quality -= .08){
+  canvas.width = width;
+  canvas.height = height;
+
+  canvas.getContext("2d").drawImage(image,0,0,width,height);
+
+  blob = await new Promise(resolve =>
+   canvas.toBlob(resolve,"image/webp",quality)
+  );
+
+  if(blob && blob.size <= 500 * 1024) break;
+
+  width = Math.round(width * .85);
+  height = Math.round(height * .85);
+ }
+
+ if(!blob || blob.size > 500 * 1024){
+  throw new Error("Could not compress image below 500 KB");
+ }
+
+ return new File([blob],"upload.webp",{type:"image/webp"});
+}
+
+// =====================================
+// FILE PREVIEW
+// =====================================
+
+function previewFile(input,targetId){
+ const target = $(targetId);
+ const file = input.files?.[0];
+
+ target.innerHTML = "";
+ if(!file) return;
+
+ const url = URL.createObjectURL(file);
+
+ if(file.type.startsWith("video/")){
+  target.innerHTML = `<video controls playsinline src="${url}"></video>`;
+ }else if(file.type.startsWith("image/")){
+  target.innerHTML = `<img src="${url}" alt="Selected image preview">`;
+ }else{
+  target.textContent = "Selected: " + esc(file.name);
+ }
+}
+
+// =====================================
+// STORAGE UPLOAD
+// =====================================
+
+async function uploadMedia(file,type){
+ if(!file) throw new Error("Please choose a file");
+
+ if(type === "video"){
+  if(!file.type.startsWith("video/")){
+   throw new Error("Please select a video file");
+  }
+
+  if(file.size > 50 * 1024 * 1024){
+   throw new Error("Video size must be below 50 MB");
+  }
+
+ }else{
+  if(!file.type.startsWith("image/")){
+   throw new Error("Please select an image file");
+  }
+
+  file = await compress(file);
+ }
+
+ const path = `yourbridge/${type}/${Date.now()}-${Math.random().toString(36).slice(2)}.${type === "video" ? "webm" : "webp"}`;
+
+ const {error} = await db.storage
+  .from("yourbridge-homepage")
+  .upload(path,file,{
+   contentType:file.type,
+   upsert:false
+  });
+
+ if(error) throw error;
+
+ return db.storage
+  .from("yourbridge-homepage")
+  .getPublicUrl(path).data.publicUrl;
+  }// =====================================
+// SAVE HOMEPAGE MEDIA
+// =====================================
+
+async function saveMedia(e,type){
+ e.preventDefault();
+
+ const form = e.target;
+ const fileInput = form.elements.namedItem("file");
+ const titleInput = form.elements.namedItem("title");
+ const captionInput = form.elements.namedItem("caption");
+ const linkInput = form.elements.namedItem("link");
+
+ const file = fileInput?.files?.[0] || null;
+
+ const submitButton = form.querySelector('button[type="submit"],button:not([type])');
+ if(submitButton) submitButton.disabled = true;
+
+ try{
+  let mediaUrl = null;
+
+  if(file){
+   mediaUrl = await uploadMedia(file,type);
+  }else if(type !== "featured_website"){
+   throw new Error("Please choose a file");
+  }
+
+  const title = titleInput?.value.trim() || null;
+  const caption = captionInput?.value.trim() || title;
+
+  const payload = {
+   content_type:type,
+   title:title,
+   content_text:caption || null,
+   media_url:mediaUrl,
+   target_url:linkInput?.value.trim() || null,
+   display_order:0,
+   is_active:true,
+   metadata:{
+    site:"yourbridge"
+   }
+  };
+
+  const {error} = await db
+   .from("yourbridge_homepage_content")
+   .insert(payload);
+
+  if(error) throw error;
+
+  form.reset();
+
+  const preview = form.querySelector(".preview");
+  if(preview) preview.innerHTML = "";
+
+  toast("Homepage content published successfully");
+  await loadCms();
+
+ }catch(error){
+  toast("Upload error: " + error.message);
+ }finally{
+  if(submitButton) submitButton.disabled = false;
+ }
+}
+
+// =====================================
+// SAVE VIDEO WEBSITE LINK
+// Uses existing featured_website type
+// =====================================
+
+
+async function saveWebsiteLink(e){
+ e.preventDefault();
+
+ const form = e.target;
+ const title = form.elements.namedItem("title").value.trim();
+ const link = form.elements.namedItem("link").value.trim();
+ const caption = form.elements.namedItem("caption").value.trim();
+ const location = form.elements.namedItem("location").value.trim();
+ const file = form.elements.namedItem("file").files?.[0];
+
+ const submitButton = form.querySelector("button");
+ submitButton.disabled = true;
+
+ try{
+  if(!file){
+   throw new Error("Please select a website logo");
+  }
+
+  const mediaUrl = await uploadMedia(file, "website");
+
+  const payload = {
+   content_type:"featured_website",
+   title:title,
+   content_text:caption || "Video section website link",
+   media_url:mediaUrl,
+   target_url:link,
+   display_order:0,
+   is_active:true,
+   metadata:{
+    site:"yourbridge",
+    section:"video_link",
+    location:location
+   }
+  };
+
+  const {error} = await db
+   .from("yourbridge_homepage_content")
+   .insert(payload);
+
+  if(error) throw error;
+
+  form.reset();
+
+  const preview = form.querySelector(".preview");
+  if(preview) preview.innerHTML = "";
+
+  toast("Video website link published successfully");
+  await loadCms();
+
+ }catch(error){
+  toast("Website link error: " + error.message);
+ }finally{
+  submitButton.disabled = false;
+ }
+}
+
+
+// =====================================
+// SAVE SCROLLING TEXT
+// =====================================
+
+async function saveTicker(e){
+  e.preventDefault();
+
+  const text = $("tickerText").value.trim();
+
+  if(!text){
+    toast("Please enter scrolling text");
+    return;
+  }
+
+  try{
+    const {data,error} = await db
+      .from("yourbridge_homepage_content")
+      .select("id")
+      .eq("metadata->>site","yourbridge")
+      .eq("content_type","scrolling_text")
+      .eq("is_active",true)
+      .limit(1);
+
+    if(error) throw error;
+
+    const payload = {
+      content_type:"scrolling_text",
+      title:"YOURBRIDGE ticker",
+      content_text:text,
+      media_url:null,
+      target_url:null,
+      display_order:0,
+      is_active:true,
+      metadata:{
+        site:"yourbridge"
+      }
+    };
+
+    let result;
+
+    if(data && data.length){
+      result = await db
+        .from("yourbridge_homepage_content")
+        .update(payload)
+        .eq("id",data[0].id)
+        .eq("metadata->>site","yourbridge");
+    }else{
+      result = await db
+        .from("yourbridge_homepage_content")
+        .insert(payload);
+    }
+
+    if(result.error) throw result.error;
+
+    $("tickerText").value = "";
+    toast("Scrolling text saved successfully");
+    await loadCms();
+
+  }catch(error){
+    toast("Scrolling text error: " + error.message);
+  }
+}
+
+
+// =====================================
+// LOAD HOMEPAGE CONTENT
+// =====================================
+
+async function loadCms(){
+ const list = $("cmsList");
+
+ const {data,error} = await db
+  .from("yourbridge_homepage_content")
+  .select("*")
+  .eq("metadata->>site","yourbridge")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  list.innerHTML = `<p class="hint">Homepage CMS: ${esc(error.message)}</p>`;
+  return;
+ }
+
+ cmsRows = data || [];
+
+ renderCmsList();
+}
+
+// =====================================
+// RENDER CMS LIST
+// =====================================
+
+function renderCmsList(){
+ const list = $("cmsList");
+
+ if(!cmsRows.length){
+  list.innerHTML = "<p class='hint'>No homepage content uploaded yet.</p>";
+  return;
+ }
+
+ list.innerHTML = cmsRows.map(x => {
+  const typeNames = {
+   hero:"Hero Image",
+   video:"Homepage Video",
+   scrolling_text:"Scrolling Text",
+   banner:"Banner",
+   brand_logo:"Brand Logo",
+   featured_website:"Featured Website"
+  };
+
+  const title = x.title || typeNames[x.content_type] || x.content_type;
+  const status = x.is_active ? "Published" : "Hidden";
+
+  let media = "";
+
+  if(x.media_url && x.content_type === "video"){
+   media = `<video src="${esc(x.media_url)}" controls style="width:100%;max-height:140px;border-radius:10px"></video>`;
+  }else if(x.media_url){
+   media = `<img src="${esc(x.media_url)}" alt="" style="width:100%;max-height:120px;object-fit:contain;border-radius:10px">`;
+  }
+
+  return `
+   <div class="item" style="align-items:flex-start">
+    <div class="iteminfo">
+     <strong>${esc(title)}</strong>
+     <small>${esc(typeNames[x.content_type] || x.content_type)} · ${status}</small>
+     ${x.content_text ? `<small>${esc(x.content_text)}</small>` : ""}
+     ${x.target_url ? `<small>${esc(x.target_url)}</small>` : ""}
+     ${media ? `<div style="margin-top:9px">${media}</div>` : ""}
+     <small>Created: ${x.created_at ? new Date(x.created_at).toLocaleString() : ""}</small>
+    </div>
+    <div class="actions">
+     <button class="btn light" onclick="editCms('${x.id}')">Edit</button>
+     <button class="btn light" onclick="toggleCms('${x.id}',${!x.is_active})">${x.is_active ? "Hide" : "Publish"}</button>
+     <button class="btn danger" onclick="deleteCms('${x.id}')">Delete</button>
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+// =====================================
+// EDIT CMS CONTENT
+// =====================================
+
+async function editCms(id){
+ const row = cmsRows.find(x => x.id === id);
+ if(!row) return;
+
+ const newTitle = prompt("Content title:",row.title || "");
+ if(newTitle === null) return;
+
+ const newText = prompt("Caption / Content text:",row.content_text || "");
+ if(newText === null) return;
+
+ const newLink = prompt("Website link (leave blank if not required):",row.target_url || "");
+ if(newLink === null) return;
+
+ try{
+  const {error} = await db
+   .from("yourbridge_homepage_content")
+   .update({
+    title:newTitle.trim() || null,
+    content_text:newText.trim() || null,
+    target_url:newLink.trim() || null
+   })
+   .eq("id",id)
+   .eq("metadata->>site","yourbridge");
+
+  if(error) throw error;
+
+  toast("Homepage content updated");
+  await loadCms();
+
+ }catch(error){
+  toast("Edit error: " + error.message);
+ }
+}
+
+// =====================================
+// PUBLISH / HIDE CMS CONTENT
+// =====================================
+
+async function toggleCms(id,active){
+ try{
+  const {error} = await db
+   .from("yourbridge_homepage_content")
+   .update({is_active:active})
+   .eq("id",id)
+   .eq("metadata->>site","yourbridge");
+
+  if(error) throw error;
+
+  toast(active ? "Content published" : "Content hidden");
+  await loadCms();
+
+ }catch(error){
+  toast(error.message);
+ }
+}
+
+// =====================================
+// DELETE CMS CONTENT
+// =====================================
+
+async function deleteCms(id){
+ const row = cmsRows.find(x => x.id === id);
+ if(!row) return;
+
+ const confirmed = confirm(
+  "Delete this YOURBRIDGE homepage content?\n\n" +
+  (row.title || row.content_type) +
+  "\n\nThis action cannot be undone."
+ );
+
+ if(!confirmed) return;
+
+ try{
+  const {error} = await db
+   .from("yourbridge_homepage_content")
+   .delete()
+   .eq("id",id)
+   .eq("metadata->>site","yourbridge");
+
+  if(error) throw error;
+
+  toast("Homepage content deleted");
+  await loadCms();
+
+ }catch(error){
+  toast("Delete error: " + error.message);
+ }
+}
+
+// =====================================
+// INITIAL PAGE SETUP
+// =====================================
+
+showCmsSection(
+ "hero",
+ document.querySelector("#cmsFilters button")
+);
+
+</script>
+</body>
+</html>

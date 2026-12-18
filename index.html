@@ -1,0 +1,4009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B1464">
+
+<title>YOURBRIDGE | Your Bridge to Better Choices</title>
+<meta name="description" content="Discover showrooms, explore products and connect with businesses through YOURBRIDGE.">
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--ink:#1B1464;
+--paper:#EEEBF7;
+--pink:#E5195E;
+--sun:#FFB400;
+--leaf:#0E6B4E;
+--white:#FFFFFF;
+--mut:#5D5A82;
+--line:rgba(27,20,100,.14);
+--shadow:0 8px 25px rgba(27,20,100,.10);
+}
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+font-family:Manrope,system-ui,sans-serif;
+background:var(--paper);
+color:var(--ink);
+padding-bottom:100px;
+-webkit-tap-highlight-color:transparent;
+}
+
+button,input,select,textarea{
+font:inherit;
+color:inherit;
+}
+
+button{cursor:pointer;border:0}
+img{max-width:100%}
+
+h1,h2,h3,.disp{
+font-family:'Bricolage Grotesque',Impact,sans-serif;
+font-weight:800;
+letter-spacing:-.03em;
+}
+
+.wrap{
+max-width:1100px;
+margin:auto;
+padding:0 16px;
+}
+
+.hidden{display:none!important}
+
+.tagslot{
+display:none;
+position:absolute;
+z-index:10;
+left:10px;
+top:10px;
+background:var(--sun);
+color:var(--ink);
+font-size:10px;
+font-weight:800;
+padding:5px 9px;
+border-radius:6px;
+}
+
+/* HEADER */
+
+header{
+position:absolute;
+top:0;
+left:0;
+right:0;
+z-index:20;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:14px 17px;
+max-width:1100px;
+margin:auto;
+color:white;
+}
+
+.brand{
+font-family:'Bricolage Grotesque';
+font-size:23px;
+font-weight:800;
+letter-spacing:-1px;
+cursor:pointer;
+}
+
+.brand b{color:var(--sun)}
+
+.brand small{
+display:block;
+font-family:Manrope;
+font-size:9px;
+letter-spacing:1.5px;
+font-weight:700;
+opacity:.8;
+}
+
+.head-actions{
+display:flex;
+gap:8px;
+align-items:center;
+}
+
+.header-icon{
+width:43px;
+height:43px;
+border-radius:50%;
+display:grid;
+place-items:center;
+background:rgba(255,255,255,.16);
+color:#fff;
+font-size:23px;
+backdrop-filter:blur(8px);
+flex:none;
+}
+
+.menu-icon{background:#fff;color:var(--ink)}
+.search-icon{font-size:29px}
+
+.pill{
+background:rgba(255,255,255,.17);
+backdrop-filter:blur(10px);
+padding:9px 14px;
+border-radius:30px;
+font-size:12px;
+font-weight:800;
+color:white;
+text-decoration:none;
+}
+
+/* HERO */
+
+.hero{
+position:relative;
+  margin-top:-48px;
+height:min(78vh,570px);
+min-height:440px;
+background:var(--ink);
+overflow:hidden;
+color:white;
+}
+
+.hero-slide{
+position:absolute;
+inset:0;
+opacity:0;
+transition:opacity .6s ease;
+display:flex;
+align-items:flex-end;
+padding-bottom:105px;
+}
+
+.hero-slide.active{opacity:1}
+
+.hero-background{
+position:absolute;
+inset:0;
+overflow:hidden;
+}
+
+.hero-background img,
+.hero-background video{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.hero-overlay{
+position:absolute;
+inset:0;
+pointer-events:none;
+background:linear-gradient(
+0deg,
+rgba(16,11,61,.82),
+rgba(16,11,61,.08) 75%
+);
+}
+
+.hero-content{
+position:relative;
+z-index:2;
+width:100%;
+}
+
+.hero-title{
+font-size:clamp(48px,13vw,115px);
+line-height:.88;
+max-width:9ch;
+transform:rotate(-2deg);
+}
+
+.hero-description{
+margin:18px 0;
+max-width:350px;
+font-size:15px;
+line-height:1.6;
+color:#e6e1ff;
+}
+
+.hero-dots{
+position:absolute;
+bottom:25px;
+left:50%;
+transform:translateX(-50%);
+z-index:5;
+display:flex;
+gap:7px;
+}
+
+.hero-dots button{
+width:7px;
+height:7px;
+border-radius:10px;
+background:#ffffff70;
+}
+
+.hero-dots button.active{
+width:22px;
+background:var(--sun);
+}
+
+/* VIDEO + FEATURED BRANDS */
+
+.video-section{
+margin-top:-38px;
+position:relative;
+z-index:7;
+}
+
+.video-card{
+background:white;
+border:2px solid var(--ink);
+border-radius:22px;
+overflow:hidden;
+display:grid;
+grid-template-columns:1fr 42%;
+min-height:175px;
+box-shadow:6px 6px 0 var(--ink);
+position:relative;
+}
+
+.video-text{
+padding:22px 17px;
+align-self:center;
+}
+
+.video-text h3{
+font-size:25px;
+line-height:1.05;
+}
+
+.video-text p{
+font-size:12px;
+color:var(--mut);
+margin-top:8px;
+line-height:1.5;
+}
+
+.video-area{
+background:var(--leaf);
+position:relative;
+display:grid;
+place-items:center;
+overflow:hidden;
+min-height:175px;
+}
+
+.video-area video{
+width:100%;
+height:100%;
+position:absolute;
+inset:0;
+object-fit:cover;
+}
+
+.video-placeholder{
+text-align:center;
+padding:15px;
+color:white;
+font-size:12px;
+font-weight:800;
+}
+
+.play-button{
+width:55px;
+height:55px;
+border-radius:50%;
+background:white;
+color:var(--leaf);
+display:grid;
+place-items:center;
+font-size:23px;
+margin:auto;
+}
+
+.live-badge{
+position:absolute;
+top:10px;
+right:10px;
+background:var(--pink);
+color:white;
+font-size:10px;
+font-weight:900;
+padding:5px 8px;
+border-radius:6px;
+z-index:2;
+}
+
+.featured-brands-left{
+min-width:0;
+overflow:hidden;
+}
+
+.featured-brands-eyebrow{
+font-weight:900;
+color:#ec1764!important;
+font-size:11px!important;
+margin:0 0 12px!important;
+line-height:1.2!important;
+letter-spacing:.4px;
+}
+
+.featured-brand-track{
+display:flex;
+gap:8px;
+padding:0;
+overflow-x:auto;
+scrollbar-width:none;
+scroll-snap-type:x mandatory;
+}
+
+.featured-brand-track::-webkit-scrollbar{display:none}
+
+.featured-brand-card{
+flex:0 0 100%;
+max-width:100%;
+padding:0;
+border:0;
+box-shadow:none;
+border-radius:0;
+background:transparent;
+scroll-snap-align:start;
+display:grid;
+grid-template-columns:100px minmax(0,1fr);
+column-gap:15px;
+align-items:center;
+}
+
+.featured-brand-card img{
+width:100px;
+height:100px;
+grid-column:1;
+object-fit:contain;
+object-position:center;
+display:block;
+box-sizing:border-box;
+padding:7px;
+border-radius:22px;
+background:linear-gradient(145deg,#fff,#f3edff);
+border:1px solid #e6dcfa;
+box-shadow:0 7px 16px rgba(37,21,110,.10);
+}
+
+.featured-brand-card .brand-meta{
+min-width:0;
+overflow:hidden;
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+justify-content:center;
+gap:6px;
+}
+
+.featured-brand-card h3{
+margin:0;
+font-size:20px;
+line-height:1.15;
+font-weight:900;
+letter-spacing:-.5px;
+color:#24146d;
+}
+
+.featured-brand-card p{
+margin:0;
+font-size:13px;
+line-height:1.35;
+color:#71678f;
+}
+
+.featured-brand-card .brand-category{
+display:inline-flex;
+align-items:center;
+width:fit-content;
+max-width:100%;
+padding:6px 11px;
+border-radius:999px;
+background:#f0eaff;
+color:#332078;
+font-size:12px;
+font-weight:800;
+}
+
+.featured-brand-card a{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+width:fit-content;
+margin:5px 0 0;
+padding:10px 18px;
+background:linear-gradient(135deg,#5825b9,#21116d);
+color:#fff;
+font-size:12px;
+font-weight:900;
+text-decoration:none;
+border-radius:999px;
+box-shadow:0 5px 12px rgba(43,20,110,.20);
+}
+
+/* SCROLLING TEXT */
+
+.ticker-wrap{
+margin-top:23px;
+margin-left:-10px;
+margin-right:-10px;
+overflow:hidden;
+background:var(--pink);
+color:white;
+padding:12px 0;
+transform:rotate(-1deg);
+position:relative;
+}
+
+.ticker-track{
+display:flex;
+width:max-content;
+animation:tickerMove 25s linear infinite;
+font-family:'Bricolage Grotesque';
+font-weight:800;
+font-size:18px;
+}
+
+.ticker-track span{padding-right:45px}
+
+@keyframes tickerMove{
+to{transform:translateX(-50%)}
+}
+
+/* FULL WIDTH BANNER */
+
+.banner-section{margin-top:20px}
+
+.banner-track{
+display:block;
+width:100%;
+height:232px;
+overflow:hidden;
+position:relative;
+touch-action:pan-y;
+}
+
+.banner-carousel-track{
+display:flex;
+flex-flow:row nowrap;
+width:100%;
+height:232px;
+transition:transform .55s ease;
+will-change:transform;
+}
+
+.banner{
+position:relative;
+flex:0 0 100%;
+width:100%;
+height:220px;
+margin:12px 0 0;
+border-radius:22px;
+overflow:hidden;
+background:var(--sun);
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:'Bricolage Grotesque';
+font-size:22px;
+font-weight:900;
+}
+
+.banner img{
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* BRAND LOGOS */
+
+.logo-section{
+margin-top:15px;
+position:relative;
+}
+
+.section-mini-title{
+font-size:14px;
+font-weight:800;
+color:var(--mut);
+margin-bottom:11px;
+}
+
+.logo-track-wrap{overflow:hidden}
+
+.logo-track{
+display:flex;
+width:max-content;
+gap:16px;
+animation:logoMove 30s linear infinite;
+}
+
+.logo-track:hover{animation-play-state:paused}
+
+.logo-item{
+height:70px;
+min-width:150px;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:10px;
+background:#fff;
+border-radius:12px;
+overflow:hidden;
+}
+
+.logo-item img{
+width:100%;
+height:100%;
+object-fit:contain;
+display:block;
+}
+
+@keyframes logoMove{
+to{transform:translateX(-50%)}
+}
+
+/* FEATURED WEBSITE LINKS */
+
+.featured-websites-section{
+margin-top:20px;
+padding:14px 10px;
+background:#F7F5FF;
+border:1px solid #EAE6F5;
+border-radius:18px;
+overflow:hidden;
+}
+
+.featured-websites-section .section-mini-title{
+font-size:14px;
+font-weight:900;
+color:#241568;
+margin-bottom:12px;
+}
+
+.featured-websites-track{
+  display:flex;
+  flex-wrap:nowrap;
+  width:max-content;
+  gap:12px;
+  animation:websiteAutoScroll 24s linear infinite;
+  will-change:transform;
+}
+
+.featured-website-card{
+flex:0 0 calc((100vw - 60px) / 4);
+max-width:100px;
+min-width:0;
+width:100%;
+padding:10px 3px;
+background:#fff;
+border:1px solid #eeeaf8;
+border-radius:13px;
+display:flex;
+flex-direction:column;
+align-items:center;
+text-align:center;
+text-decoration:none;
+color:#241568;
+box-shadow:0 3px 10px rgba(35,20,100,.05);
+}
+
+.featured-website-card img{
+width:42px;
+height:42px;
+object-fit:contain;
+border-radius:9px;
+margin-bottom:7px;
+}
+
+.featured-website-card h3{
+font-size:10px;
+font-weight:900;
+line-height:1.3;
+margin:0;
+overflow-wrap:anywhere;
+}
+
+.featured-website-card p{
+font-size:8px;
+line-height:1.3;
+color:#77728d;
+margin:5px 0;
+}
+
+@keyframes websiteAutoScroll{
+from{transform:translateX(0)}
+to{transform:translateX(-50%)}
+}
+
+/* CATEGORY */
+
+section{
+margin-top:32px;
+position:relative;
+}
+
+.section-heading{
+display:flex;
+align-items:flex-end;
+justify-content:space-between;
+gap:10px;
+margin-bottom:13px;
+}
+
+.section-heading h2{
+font-size:clamp(24px,6vw,32px);
+}
+
+.section-heading small{
+font-size:11px;
+color:var(--mut);
+font-weight:800;
+}
+
+.category-track{
+display:flex;
+gap:9px;
+overflow-x:auto;
+padding:4px 2px 8px;
+scrollbar-width:none;
+}
+
+.category-track::-webkit-scrollbar{display:none}
+
+.category{
+flex:0 0 82px;
+width:82px;
+padding:5px 3px 7px;
+border:0;
+border-radius:15px;
+background:transparent;
+font-size:10px;
+font-weight:700;
+line-height:1.2;
+color:var(--ink);
+text-align:center;
+}
+
+.category-icon{
+  width:76px;
+  height:76px;
+  margin:0 auto 7px;
+  border-radius:17px;
+  background:#fff;
+  border:1px solid rgba(27,20,100,.08);
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  font-size:21px;
+  transition:all .2s ease;
+  box-shadow:0 4px 12px rgba(27,20,100,.08);
+}
+
+.category-icon img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  border-radius:inherit;
+}
+
+.category.active{background:#f5f2ff}
+
+.category.active .category-icon{
+background:var(--ink);
+color:white;
+border:2px solid var(--sun);
+transform:translateY(-2px);
+box-shadow:0 5px 12px rgba(27,20,100,.15);
+}
+  
+/* SUBCATEGORY DESIGN */
+
+#subcategorySection {
+  margin-top: 18px;
+  padding: 16px 12px;
+  background: #F7F5FF;
+  border: 1px solid #E3DDF5;
+  border-radius: 18px;
+}
+
+#subcategorySection .section-heading {
+  margin-bottom: 12px;
+}
+
+#subcategoryTrack {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+#subcategoryTrack::-webkit-scrollbar {
+  display: none;
+}
+
+#subcategoryTrack .category {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 90px;
+  padding: 10px 14px;
+  background: #FFFFFF;
+  border: 1px solid #E3DDF5;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#subcategoryTrack .category.active {
+  background: #1B1464;
+  color: #FFFFFF;
+  border-color: #FFB400;
+}
+
+
+/* SHOWROOM CARDS */
+
+.showroom-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:14px 12px;
+padding-top:8px;
+}
+
+.showroom-card{
+position:relative;
+background:white;
+border:1px solid var(--line);
+border-radius:16px;
+overflow:hidden;
+box-shadow:0 5px 15px rgba(27,20,100,.12);
+}
+
+.showroom-photo{
+position:relative;
+height:180px;
+background:#e5e0f3;
+overflow:hidden;
+}
+
+.showroom-photo img{
+width:100%;
+height:100%;
+object-fit:cover;
+display:block;
+background: #ffffff;
+padding: 8px;
+box-sizing: border-box;
+}
+
+.showroom-info{padding:12px}
+
+.showroom-info h3{
+font-size:16px;
+line-height:1.2;
+margin:0 0 6px;
+}
+
+  .showroom-info h3 {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: #1d185f;
+  }
+.showroom-info p{
+font-size:10px;
+font-weight:700;
+line-height:1.45;
+color:var(--mut);
+margin:4px 0;
+}
+
+.showroom-category{
+display:inline-flex;
+padding:5px 8px;
+border-radius:20px;
+background:#f0eaff;
+color:#332078;
+font-size:9px;
+font-weight:900;
+margin-bottom:7px;
+}
+
+.enquiry-btn{
+width:100%;
+margin-top:10px;
+padding:11px;
+border-radius:9px;
+background:var(--ink);
+color:white;
+font-size:11px;
+font-weight:900;
+}
+
+/* EMPTY STATE */
+
+.empty-state{
+grid-column:1/-1;
+text-align:center;
+padding:35px 15px;
+background:white;
+border-radius:16px;
+color:var(--mut);
+font-size:13px;
+font-weight:700;
+}
+
+/* TRUST STRIP */
+
+.trust-strip{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-top:28px;
+}
+
+.trust-item{
+background:#fff;
+border:1px solid var(--line);
+border-radius:13px;
+padding:13px 7px;
+text-align:center;
+}
+
+.trust-item strong{
+display:block;
+font-family:'Bricolage Grotesque';
+font-size:15px;
+}
+
+.trust-item span{
+display:block;
+font-size:9px;
+color:var(--mut);
+margin-top:4px;
+font-weight:700;
+}
+
+/* FOOTER */
+
+footer{
+margin-top:35px;
+background:var(--ink);
+color:white;
+padding:27px 0 110px;
+}
+
+.footer-brand{
+font-size:25px;
+font-weight:900;
+font-family:'Bricolage Grotesque';
+}
+
+.footer-brand b{color:var(--sun)}
+
+footer p{
+font-size:12px;
+line-height:1.6;
+color:#d5d0ef;
+margin-top:8px;
+}
+
+.footer-links{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+margin-top:15px;
+font-size:12px;
+font-weight:800;
+}
+
+.footer-links a{
+color:white;
+text-decoration:none;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav{
+position:fixed;
+left:12px;
+right:12px;
+bottom:10px;
+z-index:100;
+display:flex;
+justify-content:space-around;
+align-items:center;
+padding:10px 7px;
+background:rgba(255,255,255,.96);
+border:1px solid var(--line);
+border-radius:20px;
+box-shadow:0 8px 28px rgba(27,20,100,.18);
+backdrop-filter:blur(12px);
+}
+
+.bottom-nav a{
+flex:1;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:4px;
+font-size:9px;
+font-weight:900;
+color:var(--mut);
+text-decoration:none;
+}
+
+.bottom-nav a span{font-size:20px}
+
+.bottom-nav a.primary{color:var(--pink)}
+
+/* ENQUIRY MODAL */
+
+.modal{
+position:fixed;
+inset:0;
+z-index:200;
+background:rgba(16,11,61,.75);
+display:none;
+align-items:flex-end;
+justify-content:center;
+padding:12px;
+}
+
+.modal.open{display:flex}
+
+.modal-card{
+width:min(520px,100%);
+max-height:92vh;
+overflow:auto;
+background:white;
+border-radius:22px;
+padding:20px;
+box-shadow:0 15px 60px #0003;
+}
+
+.modal-head{
+display:flex;
+justify-content:space-between;
+gap:12px;
+align-items:center;
+margin-bottom:15px;
+}
+
+.modal-head h2{
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #20165f;
+  margin: 0;
+}
+
+.close{
+background:#eeeaf7;
+border-radius:50%;
+width:36px;
+height:36px;
+font-size:22px;
+flex:none;
+}
+
+.field{margin:12px 0}
+
+.field label{
+display:block;
+font-size:11px;
+font-weight:900;
+margin-bottom:6px;
+}
+
+.field input,
+.field select,
+.field textarea{
+width:100%;
+padding:12px;
+border:1px solid var(--line);
+border-radius:11px;
+background:#fbfaff;
+color:var(--ink);
+outline:none;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+border-color:var(--ink);
+}
+
+.submit{
+width:100%;
+background:var(--leaf);
+color:white;
+border-radius:12px;
+padding:14px;
+font-weight:900;
+margin-top:8px;
+}
+
+.hint {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mut);
+  line-height: 1.5;
+}
+
+/* TOAST */
+
+.toast{
+position:fixed;
+bottom:90px;
+left:50%;
+transform:translateX(-50%);
+z-index:300;
+background:#21165d;
+color:#fff;
+padding:12px 17px;
+border-radius:12px;
+font-size:11px;
+font-weight:800;
+max-width:90%;
+text-align:center;
+box-shadow:0 5px 20px #0003;
+}
+
+/* LOADER */
+
+#yourbridge-loader{
+position:fixed;
+inset:0;
+z-index:999999;
+width:100%;
+height:100%;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+background:radial-gradient(
+ellipse at 50% 48%,
+#30204f 0%,
+#151022 48%,
+#080710 100%
+);
+color:#fff;
+opacity:1;
+visibility:visible;
+transition:opacity .65s ease,visibility .65s ease;
+}
+
+#yourbridge-loader.hide{
+opacity:0;
+visibility:hidden;
+pointer-events:none;
+}
+
+#yourbridge-loader *,
+#yourbridge-loader *::before,
+#yourbridge-loader *::after{box-sizing:border-box}
+
+.universe-wrap{
+position:relative;
+width:100%;
+height:100%;
+min-height:500px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+isolation:isolate;
+}
+
+.universe-wrap::before{
+content:"";
+position:absolute;
+width:550px;
+height:550px;
+border-radius:50%;
+background:radial-gradient(
+circle,
+rgba(151,92,255,.23),
+rgba(100,56,190,.08) 45%,
+transparent 72%
+);
+filter:blur(25px);
+animation:universeAura 5s ease-in-out infinite alternate;
+}
+
+.universe-wrap::after{
+content:"";
+position:absolute;
+inset:0;
+background-image:radial-gradient(
+rgba(255,255,255,.8) .8px,
+transparent .8px
+);
+background-size:43px 43px;
+opacity:.2;
+mask-image:radial-gradient(ellipse,black,transparent 78%);
+pointer-events:none;
+}
+
+@keyframes universeAura{
+from{transform:scale(.8);opacity:.5}
+to{transform:scale(1.3);opacity:1}
+}
+
+.universe-brand{
+position:absolute;
+top:15%;
+z-index:15;
+text-align:center;
+font-size:clamp(34px,8vw,54px);
+font-weight:1000;
+letter-spacing:5px;
+color:#fff;
+text-shadow:0 0 22px rgba(255,255,255,.25);
+animation:universeBrandReveal 1.5s ease both;
+}
+
+.universe-brand span{
+color:#c6a2ff;
+text-shadow:0 0 24px rgba(174,125,255,.85);
+}
+
+.universe-brand-sub{
+position:absolute;
+top:calc(15% + 62px);
+z-index:15;
+font-size:9px;
+font-weight:700;
+letter-spacing:4px;
+color:#b9a6d9;
+}
+
+.universe-scene{
+position:relative;
+width:min(94vw,480px);
+height:390px;
+display:flex;
+align-items:center;
+justify-content:center;
+perspective:1100px;
+z-index:2;
+}
+
+.universe-phone{
+position:relative;
+z-index:6;
+width:112px;
+height:190px;
+padding:7px;
+border-radius:23px;
+background:linear-gradient(145deg,#f3eaff,#7963a7,#211833);
+border:2px solid rgba(255,255,255,.75);
+box-shadow:
+0 0 20px rgba(179,126,255,.8),
+0 0 55px rgba(145,84,255,.6),
+inset 0 0 12px rgba(255,255,255,.5);
+animation:phoneFloat 3s ease-in-out infinite;
+}
+
+.universe-phone::before{
+content:"";
+position:absolute;
+top:5px;
+left:50%;
+transform:translateX(-50%);
+width:35px;
+height:5px;
+border-radius:10px;
+background:#211833;
+z-index:3;
+}
+
+.universe-phone-screen{
+position:relative;
+width:100%;
+height:100%;
+overflow:hidden;
+border-radius:16px;
+background:linear-gradient(160deg,#211536,#100b20);
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.universe-screen-glow{
+position:absolute;
+inset:0;
+background:radial-gradient(circle,rgba(178,126,255,.55),transparent 70%);
+animation:screenGlow 2s ease-in-out infinite alternate;
+}
+
+.universe-screen-content{
+position:relative;
+z-index:2;
+text-align:center;
+}
+
+.universe-screen-content strong{
+display:block;
+font-size:16px;
+letter-spacing:2px;
+color:#fff;
+}
+
+.universe-screen-content span{
+display:block;
+margin-top:8px;
+font-size:7px;
+letter-spacing:1px;
+color:#d5c2f2;
+}
+
+.universe-screen-line{
+width:35px;
+height:2px;
+margin:12px auto 0;
+background:#e7bc80;
+box-shadow:0 0 10px #e7bc80;
+}
+
+.universe-fly-poster{
+position:absolute;
+z-index:8;
+top:50%;
+left:50%;
+width:62px;
+height:88px;
+margin-left:-31px;
+margin-top:-44px;
+padding:8px 4px;
+border-radius:6px;
+border:1px solid #ffe0a4;
+background:linear-gradient(145deg,#f7d69b,#a56cff);
+color:#241438;
+text-align:center;
+box-shadow:0 0 22px rgba(255,190,108,.8);
+opacity:0;
+animation:posterEnterPhone 3.8s ease-in-out infinite;
+}
+
+.universe-fly-poster strong{
+display:block;
+margin-top:13px;
+font-size:11px;
+line-height:1.2;
+font-weight:1000;
+}
+
+.universe-fly-poster span{
+display:block;
+margin-top:7px;
+font-size:6px;
+font-weight:900;
+}
+
+@keyframes phoneFloat{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
+}
+
+@keyframes screenGlow{
+from{opacity:.4}
+to{opacity:1}
+}
+
+@keyframes posterEnterPhone{
+0%,15%{
+opacity:0;
+transform:translate(-125px,18px) scale(.85) rotate(-15deg);
+}
+25%{opacity:1}
+65%{
+opacity:1;
+transform:translate(-35px,0) scale(.75) rotate(5deg);
+}
+82%,100%{
+opacity:0;
+transform:translate(0,0) scale(.08) rotate(0deg);
+}
+}
+
+@keyframes universeBrandReveal{
+from{
+opacity:0;
+transform:translateY(20px) scale(.85);
+filter:blur(10px);
+}
+to{
+opacity:1;
+transform:translateY(0) scale(1);
+filter:blur(0);
+}
+}
+
+.universe-caption{
+position:absolute;
+bottom:15%;
+z-index:15;
+width:90%;
+text-align:center;
+}
+
+.universe-caption strong{
+display:block;
+font-size:11px;
+font-weight:900;
+letter-spacing:3px;
+color:#f4e8ff;
+}
+
+.universe-caption span{
+display:block;
+margin-top:10px;
+font-size:9px;
+letter-spacing:2px;
+color:#b8a7d1;
+}
+
+.universe-progress {
+  position: absolute;
+  bottom: 8%;
+  width: min(60%, 250px);
+  height: 3px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .15);
+  overflow: hidden;
+  z-index: 15;
+}
+
+.universe-progress span {
+  display: block;
+  height: 100%;
+  width: 35%;
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    #a56cff,
+    #ffe0a0,
+    #a56cff
+  );
+  box-shadow: 0 0 12px #bd91ff;
+  animation: universeLoading 1.5s ease-in-out infinite;
+}
+
+@keyframes universeLoading {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(350%);
+  }
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 500px) {
+
+  .hero {
+    height: 78vh;
+    min-height: 480px;
+  }
+
+  .video-card {
+    grid-template-columns: 1fr 38%;
+  }
+
+  .video-text {
+    padding: 13px;
+  }
+
+  .video-text h3 {
+    font-size: 19px;
+  }
+
+  .video-area {
+    min-height: 155px;
+  }
+
+  .featured-brand-card {
+    grid-template-columns: 70px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .featured-brand-card img {
+    width: 70px;
+    height: 70px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .featured-brand-card h3 {
+    font-size: 15px;
+  }
+
+  .featured-brand-card .brand-meta {
+    gap: 4px;
+  }
+
+  .featured-brand-card .brand-category {
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+
+  .featured-brand-card a {
+    margin-top: 3px;
+    padding: 7px 11px;
+    font-size: 9px;
+  }
+
+  .featured-brands-eyebrow {
+    font-size: 9px !important;
+    margin-bottom: 7px !important;
+  }
+
+ .showroom-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+ }
+
+  .showroom-photo {
+    height: 125px;
+  }
+
+  .showroom-info {
+    padding: 9px;
+  }
+
+  .showroom-info h3 {
+    font-size: 14px;
+  }
+
+  .universe-phone {
+    width: 100px;
+    height: 170px;
+  }
+
+  .universe-scene {
+    height: 330px;
+    transform: scale(.88);
+  }
+
+  .universe-brand {
+    top: 15%;
+    font-size: 38px;
+  }
+
+  .universe-brand-sub {
+    top: calc(15% + 50px);
+    font-size: 8px;
+    letter-spacing: 3px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  #yourbridge-loader *,
+  #yourbridge-loader *::before,
+  #yourbridge-loader *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+}
+
+  .brand-placeholder {
+  width: 100px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff, #f3edff);
+  border: 1px solid #e6dcfa;
+  color: #1B1464;
+  font-size: 35px;
+}
+
+@media (max-width: 500px) {
+  .brand-placeholder {
+    width: 70px;
+    height: 70px;
+    border-radius: 14px;
+  }
+}
+
+  .showroom-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #EEEBF7, #d9d1f0);
+  color: #1B1464;
+  font-size: 42px;
+  }
+  body.modal-open {
+  overflow: hidden;
+  }
+
+  /* MOBILE SHOWROOM CARD FIX */
+@media (max-width: 600px) {
+
+  .showroom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .showroom-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .showroom-photo {
+    height: 145px;
+    background: #ffffff;
+  }
+
+  .showroom-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .showroom-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .showroom-info h3 {
+    min-height: 40px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .showroom-info .enquiry-btn {
+    margin-top: auto;
+    width: 100%;
+  }
+
+}
+
+  
+/* HERO FULLSCREEN VIEWER */
+.hero-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5,5,15,.96);
+  padding: 56px 14px 24px;
+  box-sizing: border-box;
+}
+.hero-viewer.open {
+  display: flex;
+}
+.hero-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.hero-viewer button {
+  position: absolute;
+  border: 0;
+  color: white;
+  background: rgba(255,255,255,.18);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  z-index: 2;
+}
+.hero-viewer-close { top: 12px; right: 14px; }
+.hero-viewer-prev { left: 12px; top: 50%; }
+.hero-viewer-next { right: 12px; top: 50%; }
+.hero-viewer-count {
+  position: absolute;
+  top: 23px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+}
+.hero-background img {
+  cursor: zoom-in;
+}
+
+  /* BANNER FULLSCREEN VIEWER */
+.banner-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5,5,15,.97);
+  padding: 65px 14px 85px;
+  box-sizing: border-box;
+}
+
+.banner-viewer.open {
+  display: flex;
+}
+
+.banner-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.banner-viewer button {
+  position: absolute;
+  border: 0;
+  color: white;
+  background: rgba(255,255,255,.18);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  z-index: 2;
+}
+
+.banner-viewer-close {
+  top: 12px;
+  right: 14px;
+}
+
+.banner-viewer-prev {
+  left: 12px;
+  top: 50%;
+}
+
+.banner-viewer-next {
+  right: 12px;
+  top: 50%;
+}
+
+.banner-viewer-count {
+  position: absolute;
+  top: 23px;
+  color: white;
+}
+
+.banner-viewer-link {
+  position: absolute;
+  bottom: 22px;
+  background: white;
+  color: #1B1464;
+  padding: 12px 25px;
+  border-radius: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+  /* MOBILE SUBCATEGORY HORIZONTAL SCROLL FIX */
+#subcategorySection {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#subcategoryTrack {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  white-space: nowrap;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+#subcategoryTrack .category {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  white-space: nowrap;
+}
+  
+</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- PAGE LOADER -->
+<div id="yourbridge-loader">
+  <div class="universe-wrap">
+
+    <div class="universe-brand">
+      YOUR<span>BRIDGE</span>
+    </div>
+
+    <div class="universe-brand-sub">
+      DISCOVER · COMPARE · ENQUIRE
+    </div>
+
+    <div class="universe-scene">
+
+      <div class="universe-phone">
+        <div class="universe-phone-screen">
+          <div class="universe-screen-glow"></div>
+
+          <div class="universe-screen-content">
+            <strong>YOUR<br>BRIDGE</strong>
+            <span>BETTER CHOICES</span>
+            <div class="universe-screen-line"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="universe-fly-poster">
+        <strong>YOUR<br>BRIDGE</strong>
+        <span>DISCOVER MORE</span>
+      </div>
+
+    </div>
+
+    <div class="universe-caption">
+      <strong>YOUR BRIDGE TO BETTER CHOICES</strong>
+      <span>DISCOVER SOMETHING BETTER TODAY</span>
+    </div>
+
+    <div class="universe-progress">
+      <span></span>
+    </div>
+
+  </div>
+</div>
+
+</header>
+
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+
+  <div id="heroSlides">
+
+    <div class="hero-slide active">
+
+      <div class="hero-background">
+        <div style="
+          width:100%;
+          height:100%;
+          background:linear-gradient(135deg,#1B1464,#4830A0);
+        "></div>
+      </div>
+
+      <div class="hero-overlay"></div>
+
+      <div class="wrap hero-content">
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="hero-dots" id="heroDots"></div>
+
+</section>
+
+  <div class="hero-viewer" id="heroViewer" aria-hidden="true">
+  <button class="hero-viewer-close" type="button" onclick="closeHeroViewer()">×</button>
+  <div class="hero-viewer-count" id="heroViewerCount"></div>
+  <button class="hero-viewer-prev" type="button" onclick="changeHeroViewer(-1)">‹</button>
+  <img id="heroViewerImage" alt="YOURBRIDGE full screen image">
+  <button class="hero-viewer-next" type="button" onclick="changeHeroViewer(1)">›</button>
+  </div>
+
+  <!-- BANNER FULLSCREEN VIEWER -->
+<div class="banner-viewer" id="bannerViewer" aria-hidden="true">
+
+  <button class="banner-viewer-close"
+    type="button"
+    onclick="closeBannerViewer()">×</button>
+
+  <div class="banner-viewer-count" id="bannerViewerCount"></div>
+
+  <button class="banner-viewer-prev"
+    type="button"
+    onclick="changeBannerViewer(-1)">‹</button>
+
+  <img id="bannerViewerImage" alt="YOURBRIDGE Banner">
+
+  <button class="banner-viewer-next"
+    type="button"
+    onclick="changeBannerViewer(1)">›</button>
+
+  <a id="bannerViewerLink"
+    href="#"
+    target="_blank"
+    rel="noopener noreferrer">Know More →</a>
+
+</div>
+
+<main class="wrap">
+
+
+<!-- FEATURED VIDEO / BRANDS SECTION -->
+<section class="video-section">
+
+  <div class="video-card">
+
+    <div class="video-text">
+
+      <div class="featured-brands-left">
+
+        <div class="featured-brands-eyebrow">
+          YOURBRIDGE
+        </div>
+
+        <div id="featuredBrandTrack" class="featured-brand-track">
+
+          <div class="featured-brand-card">
+
+            <img
+              src=""
+              alt=""
+              style="display:none"
+            >
+
+            <div class="brand-meta">
+
+              <h3>
+                Better choices start here.
+              </h3>
+
+              <p>
+                Discover showrooms. Explore products.
+                Enquire with confidence.
+              </p>
+
+              <span class="brand-category">
+                Discover · Compare · Enquire
+              </span>
+
+              <a href="#categories">
+                Explore Now →
+              </a>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="video-area" id="videoArea">
+
+      <div class="video-placeholder">
+
+        <div class="play-button">
+          ▶
+        </div>
+
+        <p style="margin-top:10px">
+          Featured Video
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- SCROLLING TEXT -->
+<div class="ticker-wrap">
+
+  <div class="ticker-track" id="tickerTrack">
+
+    <span>
+      Discover · Compare · Enquire · Your Bridge to Better Choices ·
+    </span>
+
+    <span>
+      Discover · Compare · Enquire · Your Bridge to Better Choices ·
+    </span>
+
+  </div>
+
+</div>
+
+
+<!-- FEATURED BANNERS -->
+<section class="banner-section" id="bannersSection">
+
+  <div class="section-heading">
+
+    <small>
+      EXPLORE MORE
+    </small>
+
+  </div>
+
+  <div class="banner-track" id="bannerTrack">
+
+    <div class="banner-carousel-track" id="bannerCarouselTrack">
+
+      <div class="banner">
+        YOURBRIDGE PROMOTIONS
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- POPULAR BRANDS -->
+<section class="logo-section" id="brandsSection">
+
+  <div class="section-mini-title">
+    Popular Brands
+  </div>
+
+  <div class="logo-track-wrap">
+
+    <div class="logo-track" id="logoTrack">
+
+      <div class="logo-item">
+        YOUR BRAND
+      </div>
+
+      <div class="logo-item">
+        YOUR BRAND
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- FEATURED WEBSITE LINKS -->
+<section
+  class="featured-websites-section"
+  id="websitesSection"
+>
+
+  <div class="section-mini-title">
+    Website Links
+  </div>
+
+  <div class="logo-track-wrap">
+
+    <div
+      class="featured-websites-track"
+      id="websiteTrack"
+    >
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- CATEGORIES -->
+
+<!-- CATEGORIES -->
+<section id="categories">
+
+  <div class="section-heading">
+    <small>CHOOSE A CATEGORY</small>
+  </div>
+
+  <!-- MAIN CATEGORIES -->
+  <div
+    class="category-track"
+    id="categoryTrack"
+  ></div>
+
+  <!-- SUBCATEGORIES -->
+  <div id="subcategorySection" class="hidden">
+
+    <div class="section-heading">
+      <h2 id="subcategoryTitle">Choose Subcategory</h2>
+      <small>SELECT ONE</small>
+    </div>
+
+    <div
+      class="category-track"
+      id="subcategoryTrack"
+    ></div>
+
+  </div>
+
+</section>
+
+
+
+<!-- SHOWROOMS -->
+<section id="showrooms">
+
+  <div class="section-heading">
+
+    <h2 id="showroomHeading">
+    </h2>
+
+    <small id="showroomCount">
+      LOADING
+    </small>
+
+  </div>
+
+
+  <!-- SEARCH -->
+  <div style="
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+  ">
+
+    <input
+      id="showroomSearch"
+      type="search"
+      placeholder="Search showroom, area or product..."
+      autocomplete="off"
+      style="
+        flex:1;
+        min-width:0;
+        border:1px solid var(--line);
+        border-radius:12px;
+        padding:13px;
+        background:#fff;
+        outline:none;
+        font-size:12px;
+      "
+    >
+
+    <button
+      id="clearFilter"
+      type="button"
+      style="
+        background:var(--ink);
+        color:white;
+        padding:0 15px;
+        border-radius:12px;
+        font-size:11px;
+        font-weight:900;
+      "
+    >
+      All
+    </button>
+
+  </div>
+
+
+  <!-- SHOWROOM CARDS LOAD HERE -->
+  <div
+    class="showroom-grid"
+    id="showroomGrid"
+  >
+
+    <div class="empty-state">
+      Loading showrooms…
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- TRUST SECTION -->
+<div class="trust-strip">
+
+  <div class="trust-item">
+
+    <strong>Discover</strong>
+
+    <span>
+      Explore showrooms
+    </span>
+
+  </div>
+
+  <div class="trust-item">
+
+    <strong>Compare</strong>
+
+    <span>
+      Check product options
+    </span>
+
+  </div>
+
+  <div class="trust-item">
+
+    <strong>Enquire</strong>
+
+    <span>
+      Connect directly
+    </span>
+
+  </div>
+
+</div>
+
+
+</main>
+
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav" aria-label="Quick navigation">
+
+  <a href="#home">
+
+    <span>⌂</span>
+
+    Home
+
+  </a>
+
+  <a href="#categories">
+
+    <span>▦</span>
+
+    Categories
+
+  </a>
+
+  <a class="primary" href="#showrooms">
+
+    <span>⌕</span>
+
+    Showrooms
+
+  </a>
+
+  <a href="#brandsSection">
+
+    <span>✦</span>
+
+    Brands
+
+  </a>
+
+</nav>
+
+
+<!-- ENQUIRY MODAL -->
+<div
+  class="modal"
+  id="enquiryModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="enquiryTitle"
+>
+
+  <div class="modal-card">
+
+    <div class="modal-head">
+
+      <div>
+
+        <div class="eyebrow">
+          YOURBRIDGE ENQUIRY
+        </div>
+
+        <h2 id="enquiryTitle">
+          Save Time. Find Better.
+        </h2>
+
+      <p
+  class="hint"
+  id="enquiryContext"
+>Share your requirement once and explore the right options with ease.</p>
+
+      </div>
+
+      <button
+        class="close"
+        type="button"
+        onclick="closeEnquiry()"
+        aria-label="Close"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <form id="enquiryForm">
+
+      
+<!-- CATEGORY -->
+<div class="field">
+  <label for="enqCategory">Category *</label>
+  <select id="enqCategory" required>
+    <option value="">Select category</option>
+  </select>
+</div>
+
+<!-- SUBCATEGORY / PRODUCT -->
+
+<!-- SUBCATEGORY / PRODUCT -->
+<div class="field">
+    <label for="enqProduct">Subcategory / Product</label>
+    <select id="enqProduct">
+        <option value="">Select product (optional)</option>
+    </select>
+</div>
+
+
+<!-- ENQUIRY TYPE -->
+<div class="field">
+  <label for="enqType">Enquiry Type *</label>
+  <select id="enqType" required>
+    <option value="">Select enquiry type</option>
+    <option value="Purchase / Buying">Purchase / Buying</option>
+    <option value="Price Details">Price Details</option>
+    <option value="Product Demo">Product Demo</option>
+  </select>
+</div>
+
+
+
+      <!-- CUSTOMER NAME -->
+      <div class="field">
+
+        <label for="customerName">
+          Your Name *
+        </label>
+
+        <input
+          id="customerName"
+          type="text"
+          required
+          maxlength="100"
+          placeholder="Enter your name"
+        >
+
+      </div>
+
+
+      <!-- CUSTOMER PHONE -->
+      <div class="field">
+
+        <label for="customerPhone">
+          Phone Number *
+        </label>
+
+        <input
+          id="customerPhone"
+          type="tel"
+          inputmode="tel"
+          required
+          maxlength="16"
+          placeholder="Enter phone number"
+        >
+
+      </div>
+
+
+      <!-- ADDRESS -->
+      <div class="field">
+
+        <label for="customerAddress">
+          Address *
+        </label>
+
+        <textarea
+          id="customerAddress"
+          required
+          maxlength="400"
+          placeholder="Door no, street, landmark"
+        ></textarea>
+
+      </div>
+
+
+      <!-- AREA -->
+      <div class="field">
+
+        <label for="customerArea">
+          Area *
+        </label>
+
+        <input
+          id="customerArea"
+          type="text"
+          required
+          maxlength="100"
+          placeholder="e.g. Anna Nagar"
+        >
+
+      </div>
+
+
+      <!-- PINCODE -->
+      <div class="field">
+
+        <label for="customerPincode">
+          Pincode *
+        </label>
+
+        <input
+          id="customerPincode"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          required
+          placeholder="6 digit pincode"
+        >
+
+      </div>
+
+
+      <button
+        class="submit"
+        id="enquirySubmit"
+        type="submit"
+      >
+        Submit & Continue to WhatsApp
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<!-- TOAST -->
+<div
+  class="toast hidden"
+  id="toast"
+></div>
+
+<script>
+/* =====================================
+   YOURBRIDGE - SUPABASE CONNECTION
+===================================== */
+
+const SUPABASE_URL =
+  "https://sfjmpdtcxiszcfofgstb.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_WVFlMOM9ld-xzlKdQUTfzQ_IoCKue2C";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const YOURBRIDGE_WHATSAPP_NUMBER = "919092035926";
+
+
+/* =====================================
+   GLOBAL DATA
+===================================== */
+
+let categories = [];
+let showrooms = [];
+let products = [];
+
+let selectedCategory = null;
+  let selectedMainCategory = null;
+let activeShowroom = null;
+
+let heroSlides = [];
+let bannerSlides = [];
+let heroIndex = 0;
+let heroTimer = null;
+
+
+/* =====================================
+   COMMON HELPERS
+===================================== */
+
+const $ = (id) => document.getElementById(id);
+
+const esc = (value) => {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+};
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value, window.location.origin);
+
+    if (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) {
+      return esc(url.href);
+    }
+
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+function toast(message) {
+  const element = $("toast");
+
+  if (!element) return;
+
+  element.textContent = message;
+  element.classList.remove("hidden");
+
+  clearTimeout(window.ybToastTimer);
+
+  window.ybToastTimer = setTimeout(() => {
+    element.classList.add("hidden");
+  }, 3500);
+}
+
+
+/* =====================================
+   HOMEPAGE CMS CONTENT
+===================================== */
+
+async function loadHomepage() {
+
+  try {
+
+    const { data, error } = await db
+      .from("yourbridge_homepage_content")
+      .select("*")
+      .eq("metadata->>site", "yourbridge")
+      .eq("is_active", true)
+      .order("display_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const rows = data || [];
+
+    const heroes = rows.filter(item =>
+      item.content_type === "hero" &&
+      item.media_url
+    );
+
+    const video = rows.find(item =>
+      item.content_type === "video" &&
+      item.media_url
+    );
+
+    const ticker = rows.find(item =>
+      item.content_type === "scrolling_text"
+    );
+
+    const banners = rows.filter(item =>
+      item.content_type === "banner"
+    );
+
+    const logos = rows.filter(item =>
+      item.content_type === "brand_logo" &&
+      item.media_url
+    );
+
+    const websites = rows.filter(item =>
+      item.content_type === "featured_website" &&
+      item.metadata?.section !== "video_link"
+    );
+
+    const featuredBrands = rows.filter(item =>
+      item.content_type === "featured_website" &&
+      item.metadata?.section === "video_link"
+    );
+
+
+    /* HERO SLIDES */
+
+    if (heroes.length > 0) {
+
+      heroSlides = heroes;
+      heroIndex = 0;
+
+      renderHero();
+
+    }
+
+
+    /* FEATURED VIDEO */
+
+    if (video) {
+
+      const videoUrl = safeUrl(video.media_url);
+
+      if (videoUrl) {
+
+        $("videoArea").innerHTML = `
+          <video
+            src="${videoUrl}"
+            controls
+            playsinline
+            preload="metadata"
+          ></video>
+        `;
+
+      }
+
+    }
+
+
+    /* SCROLLING TEXT */
+
+    if (ticker) {
+
+      const text = esc(
+        ticker.content_text || ticker.title || ""
+      );
+
+      if (text) {
+
+        $("tickerTrack").innerHTML = `
+          <span>${text} · </span>
+          <span>${text} · </span>
+        `;
+
+      }
+
+    }
+
+
+    /* FEATURED BANNERS */
+
+   if (banners.length > 0) {
+
+  bannerSlides = banners;
+
+  $("bannerCarouselTrack").innerHTML =
+    bannerSlides.map((item, index) => {
+
+          const imageUrl = safeUrl(item.media_url);
+          const targetUrl = item.target_url
+  ? safeUrl(item.target_url)
+  : "";
+
+          return `
+           <div
+  class="banner"
+  onclick="openBannerViewer(${index})"
+  role="button"
+  tabindex="0"
+>
+
+              ${
+                imageUrl
+                  ? `<img src="${imageUrl}" alt="${esc(item.title || "YOURBRIDGE Banner")}">`
+                  : esc(item.title || "YOURBRIDGE")
+              }
+
+            </div>
+          `;
+
+        }).join("");
+
+    }
+
+
+    /* BRAND LOGOS */
+
+    if (logos.length > 0) {
+
+      const logoItems = [...logos, ...logos];
+
+      $("logoTrack").innerHTML =
+        logoItems.map(item => {
+
+          const imageUrl = safeUrl(item.media_url);
+
+          return `
+            <div class="logo-item">
+
+              <img
+                src="${imageUrl}"
+                alt="${esc(item.title || "Brand")}"
+                loading="lazy"
+              >
+
+            </div>
+          `;
+
+        }).join("");
+
+    }
+
+
+    /* FEATURED WEBSITE LINKS */
+
+    if (websites.length > 0) {
+
+      const websiteItems = [...websites, ...websites];
+
+    $("websiteTrack").innerHTML =
+        websiteItems.map(item => {
+
+          const imageUrl = safeUrl(item.media_url);
+          const targetUrl = safeUrl(item.target_url);
+
+          return `
+            <a
+              class="featured-website-card"
+              href="${targetUrl || "#"}"
+              ${targetUrl ? 'target="_blank" rel="noopener noreferrer"' : ""}
+            >
+
+              ${
+                imageUrl
+                  ? `<img src="${imageUrl}" alt="" loading="lazy">`
+                  : `<span>🌐</span>`
+              }
+
+              <h3>${esc(item.title || "Explore")}</h3>
+
+            </a>
+          `;
+
+        }).join("");
+
+    }
+
+
+    /* FEATURED BRAND / VIDEO LINK CARDS */
+
+    if (featuredBrands.length > 0) {
+
+      $("featuredBrandTrack").innerHTML =
+        featuredBrands.map(item => {
+
+          const imageUrl = safeUrl(item.media_url);
+          const targetUrl = safeUrl(item.target_url);
+
+          return `
+            <article class="featured-brand-card">
+
+              ${
+                imageUrl
+                  ? `
+                    <img
+                      src="${imageUrl}"
+                      alt="${esc(item.title || "Featured Brand")}"
+                      loading="lazy"
+                    >
+                  `
+                  : `<div class="brand-placeholder">✦</div>`
+              }
+
+              <div class="brand-meta">
+
+                <h3>${esc(item.title || "Featured Brand")}</h3>
+
+                <p>
+                  ${esc(item.content_text || "")}
+                </p>
+
+                <span class="brand-category">
+                  FEATURED
+                </span>
+
+                ${
+                  targetUrl
+                    ? `
+                      <a
+                        href="${targetUrl}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Know More →
+                      </a>
+                    `
+                    : ""
+                }
+
+              </div>
+
+            </article>
+          `;
+
+        }).join("");
+
+    }
+
+  } catch (error) {
+
+    console.warn(
+      "YOURBRIDGE homepage content error:",
+      error
+    );
+
+  }
+
+}
+
+
+/* =====================================
+   HERO SLIDER
+===================================== */
+
+function renderHero() {
+
+  const container = $("heroSlides");
+  const dots = $("heroDots");
+
+  if (!container || heroSlides.length === 0) return;
+
+  const item = heroSlides[heroIndex];
+
+  const imageUrl = safeUrl(item.media_url);
+
+  container.innerHTML = `
+
+    <div class="hero-slide active">
+
+      <div class="hero-background">
+
+        ${
+          imageUrl
+            ? `
+              <img
+                src="${imageUrl}"
+                alt="${esc(item.title || "YOURBRIDGE")}"
+                onclick="openHeroViewer(heroIndex)"
+role="button"
+aria-label="Open hero image fullscreen"
+              >
+            `
+            : ""
+        }
+
+      </div>
+
+      <div class="hero-overlay"></div>
+
+      <div class="wrap hero-content">
+
+      </div>
+
+    </div>
+
+  `;
+
+
+  /* HERO DOTS */
+
+  if (dots) {
+
+    dots.innerHTML = heroSlides.map((_, index) => `
+
+      <button
+        type="button"
+        class="hero-dot ${index === heroIndex ? "active" : ""}"
+        onclick="goToHero(${index})"
+        aria-label="Show slide ${index + 1}"
+      ></button>
+
+    `).join("");
+
+  }
+
+}
+
+
+/* =====================================
+   HERO SLIDE NAVIGATION
+===================================== */
+
+function goToHero(index) {
+
+  if (
+    index < 0 ||
+    index >= heroSlides.length
+  ) return;
+
+  heroIndex = index;
+
+  renderHero();
+
+}
+  /* HERO FULLSCREEN VIEWER + SWIPE */
+
+function openHeroViewer(index = heroIndex) {
+  if (!heroSlides.length) return;
+
+  heroIndex = index;
+  clearInterval(heroTimer);
+
+  const viewer = $("heroViewer");
+  if (!viewer) return;
+
+  renderHeroViewer();
+
+  viewer.classList.add("open");
+  viewer.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function renderHeroViewer() {
+  const item = heroSlides[heroIndex];
+  if (!item) return;
+
+  const image = $("heroViewerImage");
+  const count = $("heroViewerCount");
+  const url = safeUrl(item.media_url);
+
+  if (image && url) {
+    image.src = url;
+    image.alt = item.title || "YOURBRIDGE";
+  }
+
+  if (count) {
+    count.textContent = `${heroIndex + 1} / ${heroSlides.length}`;
+  }
+}
+
+function changeHeroViewer(direction) {
+  if (heroSlides.length < 2) return;
+
+  heroIndex =
+    (heroIndex + direction + heroSlides.length) % heroSlides.length;
+
+  renderHeroViewer();
+}
+
+function closeHeroViewer() {
+  const viewer = $("heroViewer");
+  if (!viewer) return;
+
+  viewer.classList.remove("open");
+  viewer.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+
+  startHeroSlider();
+}
+
+document.addEventListener("keydown", event => {
+  const viewer = $("heroViewer");
+
+  if (!viewer || !viewer.classList.contains("open")) return;
+
+  if (event.key === "Escape") closeHeroViewer();
+  if (event.key === "ArrowLeft") changeHeroViewer(-1);
+  if (event.key === "ArrowRight") changeHeroViewer(1);
+});
+
+const heroViewer = $("heroViewer");
+
+if (heroViewer) {
+  let touchStartX = 0;
+
+  heroViewer.addEventListener("touchstart", event => {
+    touchStartX = event.changedTouches[0].screenX;
+  }, { passive: true });
+
+  heroViewer.addEventListener("touchend", event => {
+    const distance =
+      event.changedTouches[0].screenX - touchStartX;
+
+    if (Math.abs(distance) > 45) {
+      changeHeroViewer(distance < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+}
+
+/* BANNER FULLSCREEN VIEWER */
+
+let bannerViewerIndex = 0;
+
+function openBannerViewer(index) {
+  if (!bannerSlides.length) return;
+
+  bannerViewerIndex = index;
+
+  const viewer = $("bannerViewer");
+  if (!viewer) return;
+
+  renderBannerViewer();
+
+  viewer.classList.add("open");
+  viewer.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function renderBannerViewer() {
+  const item = bannerSlides[bannerViewerIndex];
+  if (!item) return;
+
+  const image = $("bannerViewerImage");
+  const count = $("bannerViewerCount");
+  const link = $("bannerViewerLink");
+
+  if (image) image.src = safeUrl(item.media_url);
+  if (count) {
+    count.textContent =
+      `${bannerViewerIndex + 1} / ${bannerSlides.length}`;
+  }
+
+  const target = safeUrl(item.target_url);
+  if (link) {
+    link.href = target || "#";
+    link.style.display = target ? "block" : "none";
+  }
+}
+
+function changeBannerViewer(direction) {
+  if (bannerSlides.length < 2) return;
+
+  bannerViewerIndex =
+    (bannerViewerIndex + direction + bannerSlides.length) %
+    bannerSlides.length;
+
+  renderBannerViewer();
+}
+
+function closeBannerViewer() {
+  const viewer = $("bannerViewer");
+  if (!viewer) return;
+
+  viewer.classList.remove("open");
+  viewer.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+/* =====================================
+   AUTO HERO SLIDER
+===================================== */
+
+function startHeroSlider() {
+
+  clearInterval(heroTimer);
+
+  heroTimer = setInterval(() => {
+
+    if (heroSlides.length > 1) {
+
+      heroIndex =
+        (heroIndex + 1) % heroSlides.length;
+
+      renderHero();
+
+    }
+
+  }, 5000);
+
+}
+
+/* =====================================
+   LOAD CATEGORIES + SHOWROOMS + PRODUCTS
+===================================== */
+
+async function loadCatalogue() {
+
+  try {
+
+    const [
+      categoryResult,
+      showroomResult,
+      productResult
+    ] = await Promise.all([
+
+      db
+        .from("yb_categories")
+        .select("*")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true }),
+
+      db
+        .from("yb_showrooms")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false }),
+
+      db
+        .from("yb_products")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+
+    ]);
+
+    if (categoryResult.error) throw categoryResult.error;
+    if (showroomResult.error) throw showroomResult.error;
+    if (productResult.error) throw productResult.error;
+
+    categories = categoryResult.data || [];
+    showrooms = showroomResult.data || [];
+    products = productResult.data || [];
+
+    renderCategories();
+    renderShowrooms();
+
+  } catch (error) {
+
+    console.error("Catalogue loading error:", error);
+
+    $("showroomGrid").innerHTML = `
+      <div class="empty-state">
+        Unable to load showrooms.
+        Please refresh and try again.
+      </div>
+    `;
+
+    toast("Unable to load catalogue");
+
+  }
+
+}
+
+
+/* =====================================
+   CATEGORY RENDER
+===================================== */
+function renderCategories(){
+
+ const categoryImages = {
+  "All": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/all.webp",
+
+  "Automobile": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/automobile.webp",
+
+  "Home Appliances": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/home-appliances.webp",
+
+  "Furniture": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/furniture.webp",
+
+  "Home Interior": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/home-interior.webp",
+
+  "Construction & Building": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/construction-building.webp",
+
+  "Electronics & Technology": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/electronics-technology.webp",
+
+  "Jewellery": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/jewellery.webp"
+ };
+
+ const all = [
+  { id: null, name: "All" },
+  ...categories.filter(category => !category.parent_id)
+];
+
+ $("categoryTrack").innerHTML = all.map(c => {
+
+  const image = categoryImages[c.name];
+
+  return `
+   <button class="category ${((!c.id && !selectedMainCategory) || (c.id && selectedMainCategory===c.id))?'active':''}"
+    onclick="selectCategory(${c.id ? `'${c.id}'` : 'null'})">
+
+    <span class="category-icon">
+     ${image
+       ? `<img src="${image}" alt="${esc(c.name)}" loading="lazy">`
+       : "🏬"}
+    </span>
+
+    ${esc(c.name)}
+
+   </button>
+  `;
+
+ }).join("");
+}
+
+/* =====================================
+   CATEGORY FILTER
+===================================== */
+
+function selectCategory(categoryId) {
+
+  selectedMainCategory = categoryId;
+  selectedCategory = null;
+
+  const subcategorySection = $("subcategorySection");
+  const subcategoryTrack = $("subcategoryTrack");
+  const subcategoryTitle = $("subcategoryTitle");
+
+  if (!categoryId) {
+
+    subcategorySection.classList.add("hidden");
+    subcategoryTrack.innerHTML = "";
+
+  } else {
+
+    const mainCategory = categories.find(category =>
+      String(category.id) === String(categoryId)
+    );
+
+    const subcategories = categories.filter(category =>
+      String(category.parent_id) === String(categoryId)
+    );
+
+    if (subcategories.length > 0) {
+
+      subcategorySection.classList.remove("hidden");
+
+    subcategoryTitle.textContent = "";
+
+      subcategoryTrack.innerHTML = subcategories.map(subcategory => `
+        <button
+          class="category"
+          type="button"
+          onclick="selectSubcategory('${esc(subcategory.id)}')"
+        >
+          ${esc(subcategory.name)}
+        </button>
+      `).join("");
+
+    } else {
+
+      subcategorySection.classList.add("hidden");
+      subcategoryTrack.innerHTML = "";
+
+    }
+  }
+
+  renderCategories();
+  renderShowrooms();
+
+}
+
+  function selectSubcategory(subcategoryId) {
+
+  selectedCategory = subcategoryId;
+
+  document.querySelectorAll("#subcategoryTrack .category")
+    .forEach(button => button.classList.remove("active"));
+
+  const selectedButton = [...document.querySelectorAll("#subcategoryTrack .category")]
+    .find(button =>
+      button.getAttribute("onclick")?.includes(subcategoryId)
+    );
+
+  if (selectedButton) {
+    selectedButton.classList.add("active");
+  }
+
+  renderShowrooms();
+
+  const showroomSection = $("showrooms");
+  if (showroomSection) {
+    showroomSection.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  }
+
+
+/* =====================================
+   SHOWROOM FILTER
+===================================== */
+
+
+function getFilteredShowrooms() {
+
+  const searchInput = $("showroomSearch");
+
+  const searchText = (
+    searchInput?.value || ""
+  ).trim().toLowerCase();
+
+  return showrooms.filter(showroom => {
+
+    // Main category and optional subcategory matching
+const assignedCategory = categories.find(category =>
+  String(category.id) === String(showroom.category_id)
+);
+
+const matchesCategory = selectedCategory
+  ? String(showroom.category_id) === String(selectedCategory)
+  : selectedMainCategory
+    ? (
+        String(showroom.category_id) === String(selectedMainCategory) ||
+        String(assignedCategory?.parent_id) === String(selectedMainCategory)
+      )
+    : true;
+
+    // Existing showroom search
+    const searchableText = [
+
+      showroom.name,
+      showroom.title,
+      showroom.description,
+      showroom.address,
+      showroom.area,
+      showroom.city,
+      showroom.phone
+
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const matchesSearch =
+      !searchText ||
+      searchableText.includes(searchText) ||
+      products.some(product => {
+
+        if (
+          String(product.showroom_id) !== String(showroom.id)
+        ) return false;
+
+        return [
+
+          product.name,
+          product.title,
+          product.description
+
+        ].filter(Boolean).join(" ").toLowerCase()
+          .includes(searchText);
+
+      });
+
+    return matchesCategory && matchesSearch;
+
+  });
+
+}
+
+
+
+/* =====================================
+   SHOWROOM CARD RENDER
+===================================== */
+
+function renderShowrooms() {
+
+  const container = $("showroomGrid");
+
+  if (!container) return;
+
+  const filtered = getFilteredShowrooms();
+
+  const count = $("showroomCount");
+
+  if (count) {
+
+    count.textContent =
+      `${filtered.length} SHOWROOM${filtered.length === 1 ? "" : "S"}`;
+
+  }
+
+  if (filtered.length === 0) {
+
+    container.innerHTML = `
+      <div class="empty-state">
+
+        <div style="font-size:35px;margin-bottom:10px">
+          🔍
+        </div>
+
+        <h3>No Showrooms Found</h3>
+
+        <p>
+          Try another category or search keyword.
+        </p>
+
+        <button
+          type="button"
+          onclick="resetShowroomFilters()"
+        >
+          Clear Filters
+        </button>
+
+      </div>
+    `;
+
+    return;
+
+  }
+
+
+  container.innerHTML = filtered.map(showroom => {
+
+    const imageUrl = safeUrl(showroom.image_url);
+
+    const category = categories.find(item =>
+      String(item.id) === String(showroom.category_id)
+    );
+
+
+    const imageContent = imageUrl
+      ? `
+        <img
+          src="${imageUrl}"
+          alt="${esc(showroom.name || "Showroom")}"
+          loading="lazy"
+        >
+      `
+      : `
+        <div class="showroom-placeholder">
+          <span>✦</span>
+        </div>
+      `;
+
+    return `
+
+      <article class="showroom-card">
+
+        <div class="showroom-photo">
+
+          ${imageContent}
+
+          ${
+            category
+              ? `
+                <span class="showroom-category">
+                  ${esc(category.name)}
+                </span>
+              `
+              : ""
+          }
+
+        </div>
+
+
+        <div class="showroom-info">
+
+          <h3>
+            ${esc(showroom.name || showroom.title || "Showroom")}
+          </h3>
+
+          <p class="showroom-location">
+            📍 ${esc(showroom.area || showroom.address || showroom.city || "Chennai")}
+          </p>
+
+          ${
+            showroom.description
+              ? `
+                <p class="showroom-description">
+                  ${esc(showroom.description)}
+                </p>
+              `
+              : ""
+          }
+
+          <button
+            type="button"
+            class="enquiry-btn"
+            onclick="openEnquiry('${esc(showroom.id)}')"
+          >
+            Enquire Now
+          </button>
+
+        </div>
+
+      </article>
+
+    `;
+
+  }).join("");
+
+}
+
+
+/* =====================================
+   SEARCH
+===================================== */
+
+function setupShowroomSearch() {
+
+  const searchInput = $("showroomSearch");
+
+  if (!searchInput) return;
+
+  searchInput.addEventListener("input", () => {
+
+    renderShowrooms();
+
+  });
+
+}
+
+
+/* =====================================
+   RESET FILTERS
+===================================== */
+
+
+function resetShowroomFilters() {
+
+  selectedMainCategory = null;
+  selectedCategory = null;
+
+  if ($("showroomSearch")) {
+    $("showroomSearch").value = "";
+  }
+
+  const subcategorySection = $("subcategorySection");
+
+  if (subcategorySection) {
+    subcategorySection.classList.add("hidden");
+  }
+
+  if ($("subcategoryTrack")) {
+    $("subcategoryTrack").innerHTML = "";
+  }
+
+  renderCategories();
+  renderShowrooms();
+
+  if ($("showroomHeading")) {
+    $("showroomHeading").textContent = "All Showrooms";
+  }
+
+}
+
+
+/* =====================================
+   CLEAR FILTER BUTTON
+===================================== */
+
+function setupClearFilter() {
+
+  const button = $("clearFilter");
+
+  if (!button) return;
+
+  button.addEventListener("click", () => {
+
+    resetShowroomFilters();
+
+  });
+
+}
+
+
+/* =====================================
+   ENQUIRY MODAL OPEN
+===================================== */
+
+function openEnquiry(showroomId) {
+  activeShowroom = showrooms.find(showroom =>
+  String(showroom.id) === String(showroomId)
+);
+
+if (!activeShowroom) {
+  toast("Showroom not found");
+  return;
+}
+
+  const categorySelect = $("enqCategory");
+
+  $("enquiryTitle").textContent = "Save Time. Find Better.";
+  $("enquiryContext").textContent = "Share your requirement once and explore the right options with ease.";
+
+  const mainCategoryNames = [
+  "Automobile",
+  "Home Appliances",
+  "Bikes",
+  "EV Bikes",
+  "EV Cars",
+  "Furniture",
+  "Home Interior",
+  "Electronics & Technology",
+  "Construction & Building",
+  "Jewellery"
+];
+
+const mainCategories = categories.filter(category =>
+  mainCategoryNames.some(name =>
+    name.toLowerCase() === category.name.trim().toLowerCase()
+  )
+);
+
+const showroomCategory = categories.find(category =>
+  String(category.id) === String(activeShowroom.category_id)
+);
+
+if (!showroomCategory) {
+  toast("Showroom category not found");
+  return;
+}
+
+  
+// MAIN CATEGORY IDENTIFICATION
+const parentCategory = showroomCategory.parent_id
+    ? categories.find(category =>
+        String(category.id) === String(showroomCategory.parent_id)
+      )
+    : showroomCategory;
+
+// ENQUIRY PRODUCT OPTIONS
+const enquiryProducts = {
+    "home appliances": [
+        "TV", "Fridge", "AC", "Washing Machine",
+        "Water Purifier", "Kitchenware", "Others"
+    ],
+    "automobile": [
+        "Car", "Bike", "Scooter", "Electric Vehicle (EV)",
+        "Commercial Vehicle", "Used Vehicles", "Others"
+    ],
+    "furniture": [
+        "Sofa", "Bed", "Wardrobe", "Dining Table",
+        "TV Unit", "Cot & Mattress", "Office Furniture",
+        "Modular Furniture", "Study Table", "Chairs",
+        "Kitchen Cabinets", "Others"
+    ],
+    "home interior": [
+        "Full Home Interior", "Modular Kitchen",
+        "Bedroom Interior", "Living Room Interior",
+        "Wardrobe Design", "False Ceiling", "TV Unit Design",
+        "Pooja Room Design", "Lighting Design",
+        "Bathroom Interior", "Painting & Wall Design",
+        "Space Saving Solutions", "Customised Interior", "Others"
+    ],
+    "construction & building": [
+        "Construction", "Tiles", "Granite & Marble", "Paints",
+        "Plywood & Laminates", "Cement", "Steel & TMT",
+        "Bricks & Blocks", "Sand & Blue Metal", "Roofing",
+        "Plumbing & Electrical", "Glass & Aluminium",
+        "Architects", "Civil Engineers", "Others"
+    ],
+    "electronics & technology": [
+        "Mobile Phones", "Laptops & Computers",
+        "Computer Accessories", "Printers & Scanners",
+        "CCTV & Security Systems", "Home Automation",
+        "Networking & Wi-Fi", "Smart Watches & Wearables",
+        "Audio & Speakers", "Cameras & Photography",
+        "Gaming Products", "Software & IT Services",
+        "Electronics Components", "LED Displays & Digital Signage",
+        "Others"
+    ],
+    "jewellery": [
+        "Gold Jewellery", "Silver Jewellery", "Diamond Jewellery",
+        "Platinum Jewellery", "Bridal Jewellery", "Antique Jewellery",
+        "Traditional Jewellery", "Temple Jewellery",
+        "Kundan Jewellery", "Polki Jewellery",
+        "Imitation Jewellery", "Artificial Jewellery",
+        "Fashion Jewellery", "Kids Jewellery",
+        "Customised Jewellery", "Others"
+    ]
+};
+
+const productSelect = $("enqProduct");
+const productList = enquiryProducts[
+    parentCategory?.name?.trim().toLowerCase()
+] || [];
+
+productSelect.innerHTML =
+    '<option value="">Select product (optional)</option>' +
+    productList.map(product =>
+        `<option value="${esc(product)}">${esc(product)}</option>`
+    ).join("");
+
+
+categorySelect.innerHTML = `
+  <option value="${esc(showroomCategory.id)}">
+    ${esc(showroomCategory.name)}
+  </option>
+`;
+
+categorySelect.value = String(showroomCategory.id);
+
+  $("enqProduct").value = "";
+  $("enqType").value = "";
+
+  $("enquiryModal").classList.add("open");
+  document.body.classList.add("modal-open");
+}
+
+
+/* =====================================
+   ENQUIRY MODAL CLOSE
+===================================== */
+
+function closeEnquiry() {
+
+  const modal = $("enquiryModal");
+
+  if (modal) {
+
+    modal.classList.remove("open");
+
+  }
+
+  document.body.classList.remove("modal-open");
+
+  activeShowroom = null;
+
+}
+
+
+/* =====================================
+   CLOSE MODAL ON BACKGROUND CLICK
+===================================== */
+
+function setupModalClose() {
+
+  const modal = $("enquiryModal");
+
+  if (!modal) return;
+
+  modal.addEventListener("click", event => {
+
+    if (event.target === modal) {
+
+      closeEnquiry();
+
+    }
+
+  });
+
+}
+
+
+/* =====================================
+   ESCAPE KEY CLOSE
+===================================== */
+
+function setupEscapeClose() {
+
+  document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+      closeEnquiry();
+
+    }
+
+  });
+
+}
+
+/* =====================================
+   ENQUIRY FORM SUBMISSION
+===================================== */
+
+
+async function submitEnquiry(event) {
+
+  event.preventDefault();
+
+  const submitButton = $("enquirySubmit");
+
+  const categoryId = $("enqCategory").value;
+  const productName = $("enqProduct").value.trim() || "General Enquiry";
+  const enquiryType = $("enqType").value;
+
+  const customerName = $("customerName").value.trim();
+  const customerPhone = $("customerPhone").value.trim();
+  const customerAddress = $("customerAddress").value.trim();
+  const customerArea = $("customerArea").value.trim();
+  const customerPincode = $("customerPincode").value.trim();
+
+  /* VALIDATION */
+
+ if (!categoryId || !enquiryType) {
+    toast("Please select category and enquiry type");
+    return;
+ }
+
+  if (!customerName || !customerPhone ||
+      !customerAddress || !customerArea ||
+      !customerPincode) {
+    toast("Please fill all required fields");
+    return;
+  }
+
+  const category = categories.find(item =>
+    String(item.id) === String(categoryId)
+  );
+
+  if (!category) {
+    toast("Please select a valid category");
+    return;
+  }
+
+  const phoneDigits = customerPhone.replace(/\D/g, "");
+
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    toast("Please enter a valid phone number");
+    return;
+  }
+
+  if (!/^[0-9]{6}$/.test(customerPincode)) {
+    toast("Please enter a valid 6 digit pincode");
+    return;
+  }
+
+  /* DISABLE BUTTON */
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+
+  try {
+
+    /* SAVE ENQUIRY */
+
+    const enquiryData = {
+
+      showroom_id: activeShowroom ? activeShowroom.id : null,
+      branch_id: null,
+      category_id: categoryId,
+      product_id: null,
+      product_name: productName,
+      enquiry_type: enquiryType,
+
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      customer_address: customerAddress,
+      customer_area: customerArea,
+      customer_city: "Chennai",
+      customer_pincode: customerPincode
+
+    };
+
+    const { error } = await db
+      .from("yb_enquiries")
+      .insert([enquiryData]);
+
+    if (error) throw error;
+
+    /* SUCCESS */
+
+    $("enquiryForm").reset();
+
+    closeEnquiry();
+
+    toast("Enquiry submitted successfully!");
+
+  } catch (error) {
+
+    console.error("Enquiry submission error:", error);
+
+    toast(
+      error.message ||
+      "Unable to submit enquiry. Please try again."
+    );
+
+  } finally {
+
+    submitButton.disabled = false;
+
+    submitButton.textContent =
+      "Submit & Continue to WhatsApp";
+
+  }
+
+}
+
+
+
+/* =====================================
+   FORM EVENT
+===================================== */
+
+function setupEnquiryForm() {
+
+  const form = $("enquiryForm");
+
+  if (!form) return;
+
+  form.addEventListener(
+    "submit",
+    submitEnquiry
+  );
+
+}
+
+
+/* =====================================
+   PHONE INPUT CLEANUP
+===================================== */
+
+function setupPhoneInput() {
+
+  const phoneInput = $("customerPhone");
+
+  if (!phoneInput) return;
+
+  phoneInput.addEventListener("input", () => {
+
+    phoneInput.value =
+      phoneInput.value.replace(/[^0-9+\-\s]/g, "");
+
+  });
+
+}
+
+
+/* =====================================
+   PINCODE INPUT CLEANUP
+===================================== */
+
+function setupPincodeInput() {
+
+  const pincodeInput = $("customerPincode");
+
+  if (!pincodeInput) return;
+
+  pincodeInput.addEventListener("input", () => {
+
+    pincodeInput.value =
+      pincodeInput.value.replace(/\D/g, "").slice(0, 6);
+
+  });
+
+}
+
+
+/* =====================================
+   FOOTER YEAR
+===================================== */
+
+function setFooterYear() {
+
+  const yearElement = $("year");
+
+  if (yearElement) {
+
+    yearElement.textContent =
+      new Date().getFullYear();
+
+  }
+
+}
+
+
+/* =====================================
+   LOADER CONTROL
+===================================== */
+
+function hideYourbridgeLoader() {
+
+  const loader = $("yourbridge-loader");
+
+  if (!loader) return;
+
+  loader.classList.add("hide");
+
+}
+
+
+/* =====================================
+   INITIALIZE PAGE EVENTS
+===================================== */
+
+function setupYourbridgeEvents() {
+
+  setupShowroomSearch();
+
+  setupClearFilter();
+
+  setupModalClose();
+
+  setupEscapeClose();
+
+  setupEnquiryForm();
+
+  setupPhoneInput();
+
+  setupPincodeInput();
+
+  setFooterYear();
+
+}
+
+
+/* =====================================
+   START HOMEPAGE
+===================================== */
+
+async function initYourbridge() {
+
+  setupYourbridgeEvents();
+
+  try {
+
+    await Promise.all([
+
+      loadHomepage(),
+
+      loadCatalogue()
+
+    ]);
+
+    startHeroSlider();
+startBannerSlider();
+  } catch (error) {
+
+    console.error(
+      "YOURBRIDGE initialization error:",
+      error
+    );
+
+  } finally {
+
+    setTimeout(() => {
+
+      hideYourbridgeLoader();
+
+    }, 1200);
+
+  }
+
+}
+
+
+/* =====================================
+   PAGE START
+===================================== */
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initYourbridge,
+    { once: true }
+  );
+
+} else {
+
+  initYourbridge();
+
+}
+  let bannerIndex = 0;
+let bannerTimer = null;
+
+function startBannerSlider() {
+  const track = $("bannerCarouselTrack");
+
+  if (!track) return;
+
+  const banners = track.querySelectorAll(".banner");
+
+  if (banners.length <= 1) return;
+
+  clearInterval(bannerTimer);
+
+  bannerTimer = setInterval(() => {
+    bannerIndex = (bannerIndex + 1) % banners.length;
+
+    track.style.transform =
+      `translateX(-${bannerIndex * 100}%)`;
+
+  }, 4000);
+}
+
+</script>
+</body>
+</html>
