@@ -3573,13 +3573,21 @@ if (!showroomCategory) {
   return;
 }
 
-  
 // MAIN CATEGORY IDENTIFICATION
-const parentCategory = showroomCategory.parent_id
+const resolvedParentCategory = showroomCategory.parent_id
     ? categories.find(category =>
         String(category.id) === String(showroomCategory.parent_id)
-      )
+      ) || showroomCategory
     : showroomCategory;
+
+const enquiryCategory =
+    resolvedParentCategory.name.trim().toLowerCase() === "cars"
+        ? categories.find(category =>
+            category.name.trim().toLowerCase() === "automobile"
+          ) || resolvedParentCategory
+        : resolvedParentCategory;
+
+const parentCategory = enquiryCategory;
 
 // ENQUIRY PRODUCT OPTIONS
 const enquiryProducts = {
@@ -3646,12 +3654,12 @@ productSelect.innerHTML =
 
 
 categorySelect.innerHTML = `
-  <option value="${esc(showroomCategory.id)}">
-    ${esc(showroomCategory.name)}
+  <option value="${esc(enquiryCategory.id)}">
+    ${esc(enquiryCategory.name)}
   </option>
 `;
 
-categorySelect.value = String(showroomCategory.id);
+categorySelect.value = String(enquiryCategory.id);
 
   $("enqProduct").value = "";
   $("enqType").value = "";
