@@ -5,9 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1B1464">
 
-<title>YOURBRIDGE | Your Bridge to Better Choices</title>
-<meta name="description" content="Discover showrooms, explore products and connect with businesses through YOURBRIDGE.">
+<title>1Place.in – Find Showrooms in Chennai | Compare & Enquire</title>
 
+<meta name="description" content="Find the best showrooms in Chennai with 1Place.in. Explore furniture, home appliances, automobiles, jewellery, electronics and more. Discover showrooms and enquire easily.">
+
+  <meta name="keywords" content="showrooms in Chennai, best showrooms in Chennai, showroom directory Chennai, home appliances showrooms Chennai, furniture showrooms Chennai, car showrooms Chennai, bike showrooms Chennai, jewellery showrooms Chennai, electronics showrooms Chennai, interior designers Chennai">
+  <link rel="canonical" href="https://www.1place.in/">
+
+  <meta property="og:type" content="website">
+<meta property="og:title" content="1Place.in – Find Showrooms in Chennai">
+<meta property="og:description" content="Discover showrooms, brands and products across Chennai. Compare options and enquire easily with 1Place.">
+<meta property="og:url" content="https://www.1place.in/">
+<meta property="og:site_name" content="1Place">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1073,483 +1082,326 @@ text-align:center;
 box-shadow:0 5px 20px #0003;
 }
 
-/* LOADER */
 
-#yourbridge-loader{
-position:fixed;
-inset:0;
-z-index:999999;
-width:100%;
-height:100%;
-overflow:hidden;
-display:flex;
-align-items:center;
-justify-content:center;
-background:radial-gradient(
-ellipse at 50% 48%,
-#30204f 0%,
-#151022 48%,
-#080710 100%
-);
-color:#fff;
-opacity:1;
-visibility:visible;
-transition:opacity .65s ease,visibility .65s ease;
+
+
+/* =====================================
+   1PLACE - PREMIUM CINEMATIC LOADER
+===================================== */
+
+#yourbridge-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #08090c;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .8s ease, visibility .8s ease;
 }
 
-#yourbridge-loader.hide{
-opacity:0;
-visibility:hidden;
-pointer-events:none;
+#yourbridge-loader.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
-#yourbridge-loader *,
-#yourbridge-loader *::before,
-#yourbridge-loader *::after{box-sizing:border-box}
-
-.universe-wrap{
-position:relative;
-width:100%;
-height:100%;
-min-height:500px;
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-overflow:hidden;
-isolation:isolate;
+.place-loader {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(179, 119, 45, .18), transparent 48%),
+        linear-gradient(135deg, #090b10, #17130e 50%, #08090c);
+    font-family: Arial, sans-serif;
 }
 
-.universe-wrap::before{
-content:"";
-position:absolute;
-width:550px;
-height:550px;
-border-radius:50%;
-background:radial-gradient(
-circle,
-rgba(151,92,255,.23),
-rgba(100,56,190,.08) 45%,
-transparent 72%
-);
-filter:blur(25px);
-animation:universeAura 5s ease-in-out infinite alternate;
+/* Ambient golden glow */
+
+.place-loader::before {
+    content: "";
+    position: absolute;
+    width: 65vw;
+    height: 65vw;
+    max-width: 650px;
+    max-height: 650px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(224, 161, 72, .12), transparent 68%);
+    filter: blur(15px);
+    animation: placeAura 5s ease-in-out infinite alternate;
+    z-index: -1;
 }
 
-.universe-wrap::after{
-content:"";
-position:absolute;
-inset:0;
-background-image:radial-gradient(
-rgba(255,255,255,.8) .8px,
-transparent .8px
-);
-background-size:43px 43px;
-opacity:.2;
-mask-image:radial-gradient(ellipse,black,transparent 78%);
-pointer-events:none;
+/* Background light sweep */
+
+.place-light {
+    position: absolute;
+    width: 140%;
+    height: 180px;
+    top: 40%;
+    left: -20%;
+    background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(255, 194, 104, .055),
+        transparent
+    );
+    transform: rotate(-12deg);
+    animation: placeSweep 5s ease-in-out infinite;
 }
 
-@keyframes universeAura{
-from{transform:scale(.8);opacity:.5}
-to{transform:scale(1.3);opacity:1}
+/* Fine background texture */
+
+.place-texture {
+    position: absolute;
+    inset: 0;
+    opacity: .12;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 55px 55px;
+    mask-image: radial-gradient(ellipse, black, transparent 78%);
 }
 
-.universe-brand{
-position:absolute;
-top:15%;
-z-index:15;
-text-align:center;
-font-size:clamp(34px,8vw,54px);
-font-weight:1000;
-letter-spacing:5px;
-color:#fff;
-text-shadow:0 0 22px rgba(255,255,255,.25);
-animation:universeBrandReveal 1.5s ease both;
+/* Logo */
+
+.place-logo-wrap {
+    position: relative;
+    z-index: 3;
+    padding: 25px 35px;
+    animation: placeLogoIn 1.3s cubic-bezier(.2,.8,.2,1) both;
 }
 
-.universe-brand span{
-color:#c6a2ff;
-text-shadow:0 0 24px rgba(174,125,255,.85);
+.place-logo {
+    position: relative;
+    font-size: clamp(62px, 12vw, 112px);
+    font-weight: 950;
+    line-height: 1;
+    letter-spacing: -6px;
+    color: #fff4df;
+    background: linear-gradient(
+        180deg,
+        #fff9e9 0%,
+        #e9c47d 24%,
+        #b77a2e 48%,
+        #ffe4a9 68%,
+        #a86b25 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 18px rgba(205, 142, 57, .28));
 }
 
-.universe-brand-sub{
-position:absolute;
-top:calc(15% + 62px);
-z-index:15;
-font-size:9px;
-font-weight:700;
-letter-spacing:4px;
-color:#b9a6d9;
+.place-logo span {
+    color: #e8b75f;
+    -webkit-text-fill-color: transparent;
 }
 
-.universe-scene{
-position:relative;
-width:min(94vw,480px);
-height:390px;
-display:flex;
-align-items:center;
-justify-content:center;
-perspective:1100px;
-z-index:2;
+/* Metallic shine */
+
+.place-logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255,255,255,.8) 48%,
+        transparent 65%
+    );
+    background-size: 220% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: placeShine 3.5s ease-in-out infinite;
+    pointer-events: none;
 }
 
-.universe-phone{
-position:relative;
-z-index:6;
-width:112px;
-height:190px;
-padding:7px;
-border-radius:23px;
-background:linear-gradient(145deg,#f3eaff,#7963a7,#211833);
-border:2px solid rgba(255,255,255,.75);
-box-shadow:
-0 0 20px rgba(179,126,255,.8),
-0 0 55px rgba(145,84,255,.6),
-inset 0 0 12px rgba(255,255,255,.5);
-animation:phoneFloat 3s ease-in-out infinite;
+/* Glass frame */
+
+.place-glass {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(239, 190, 110, .24);
+    border-radius: 18px;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,.055),
+        transparent 45%,
+        rgba(255,190,100,.035)
+    );
+    box-shadow:
+        0 0 35px rgba(214, 158, 78, .09),
+        inset 0 1px 0 rgba(255,255,255,.12);
+    transform: skewX(-5deg);
 }
 
-.universe-phone::before{
-content:"";
-position:absolute;
-top:5px;
-left:50%;
-transform:translateX(-50%);
-width:35px;
-height:5px;
-border-radius:10px;
-background:#211833;
-z-index:3;
+/* Tagline */
+
+.place-tagline {
+    position: relative;
+    z-index: 3;
+    margin-top: 18px;
+    color: #f2d39d;
+    font-size: clamp(11px, 2vw, 15px);
+    font-weight: 800;
+    letter-spacing: 5px;
+    text-align: center;
+    opacity: 0;
+    animation: placeTextIn 1s ease .7s forwards;
 }
 
-.universe-phone-screen{
-position:relative;
-width:100%;
-height:100%;
-overflow:hidden;
-border-radius:16px;
-background:linear-gradient(160deg,#211536,#100b20);
-display:flex;
-align-items:center;
-justify-content:center;
+/* Supporting tagline */
+
+.place-subtitle {
+    position: relative;
+    z-index: 3;
+    margin-top: 17px;
+    color: rgba(255,255,255,.58);
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-align: center;
+    opacity: 0;
+    animation: placeTextIn 1s ease 1s forwards;
 }
 
-.universe-screen-glow{
-position:absolute;
-inset:0;
-background:radial-gradient(circle,rgba(178,126,255,.55),transparent 70%);
-animation:screenGlow 2s ease-in-out infinite alternate;
+/* Decorative gold separator */
+
+.place-divider {
+    position: relative;
+    z-index: 3;
+    width: 0;
+    height: 1px;
+    margin-top: 25px;
+    background: linear-gradient(90deg, transparent, #e8b45c, transparent);
+    box-shadow: 0 0 15px rgba(232,180,92,.7);
+    animation: placeDivider 1.4s ease .6s forwards;
 }
 
-.universe-screen-content{
-position:relative;
-z-index:2;
-text-align:center;
+/* Loading bar */
+
+.place-loading {
+    position: absolute;
+    bottom: 12%;
+    width: min(270px, 65vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    z-index: 3;
 }
 
-.universe-screen-content strong{
-display:block;
-font-size:16px;
-letter-spacing:2px;
-color:#fff;
-}
-
-.universe-screen-content span{
-display:block;
-margin-top:8px;
-font-size:7px;
-letter-spacing:1px;
-color:#d5c2f2;
-}
-
-.universe-screen-line{
-width:35px;
-height:2px;
-margin:12px auto 0;
-background:#e7bc80;
-box-shadow:0 0 10px #e7bc80;
-}
-
-.universe-fly-poster{
-position:absolute;
-z-index:8;
-top:50%;
-left:50%;
-width:62px;
-height:88px;
-margin-left:-31px;
-margin-top:-44px;
-padding:8px 4px;
-border-radius:6px;
-border:1px solid #ffe0a4;
-background:linear-gradient(145deg,#f7d69b,#a56cff);
-color:#241438;
-text-align:center;
-box-shadow:0 0 22px rgba(255,190,108,.8);
-opacity:0;
-animation:posterEnterPhone 3.8s ease-in-out infinite;
-}
-
-.universe-fly-poster strong{
-display:block;
-margin-top:13px;
-font-size:11px;
-line-height:1.2;
-font-weight:1000;
-}
-
-.universe-fly-poster span{
-display:block;
-margin-top:7px;
-font-size:6px;
-font-weight:900;
-}
-
-@keyframes phoneFloat{
-0%,100%{transform:translateY(0)}
-50%{transform:translateY(-10px)}
-}
-
-@keyframes screenGlow{
-from{opacity:.4}
-to{opacity:1}
-}
-
-@keyframes posterEnterPhone{
-0%,15%{
-opacity:0;
-transform:translate(-125px,18px) scale(.85) rotate(-15deg);
-}
-25%{opacity:1}
-65%{
-opacity:1;
-transform:translate(-35px,0) scale(.75) rotate(5deg);
-}
-82%,100%{
-opacity:0;
-transform:translate(0,0) scale(.08) rotate(0deg);
-}
-}
-
-@keyframes universeBrandReveal{
-from{
-opacity:0;
-transform:translateY(20px) scale(.85);
-filter:blur(10px);
-}
-to{
-opacity:1;
-transform:translateY(0) scale(1);
-filter:blur(0);
-}
-}
-
-.universe-caption{
-position:absolute;
-bottom:15%;
-z-index:15;
-width:90%;
-text-align:center;
-}
-
-.universe-caption strong{
-display:block;
-font-size:11px;
-font-weight:900;
-letter-spacing:3px;
-color:#f4e8ff;
-}
-
-.universe-caption span{
-display:block;
-margin-top:10px;
-font-size:9px;
-letter-spacing:2px;
-color:#b8a7d1;
-}
-
-.universe-progress {
-  position: absolute;
-  bottom: 8%;
-  width: min(60%, 250px);
-  height: 3px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, .15);
-  overflow: hidden;
-  z-index: 15;
-}
-
-.universe-progress span {
-  display: block;
-  height: 100%;
-  width: 35%;
-  border-radius: 20px;
-  background: linear-gradient(
-    90deg,
-    #a56cff,
-    #ffe0a0,
-    #a56cff
-  );
-  box-shadow: 0 0 12px #bd91ff;
-  animation: universeLoading 1.5s ease-in-out infinite;
-}
-
-@keyframes universeLoading {
-  from {
-    transform: translateX(-120%);
-  }
-
-  to {
-    transform: translateX(350%);
-  }
-}
-
-
-/* RESPONSIVE */
-
-@media (max-width: 500px) {
-
-  .hero {
-    height: 78vh;
-    min-height: 480px;
-  }
-
-  .video-card {
-    grid-template-columns: 1fr 38%;
-  }
-
-  .video-text {
-    padding: 13px;
-  }
-
-  .video-text h3 {
-    font-size: 19px;
-  }
-
-  .video-area {
-    min-height: 155px;
-  }
-
-  .featured-brand-card {
-    grid-template-columns: 70px minmax(0, 1fr);
-    column-gap: 8px;
-  }
-
-  .featured-brand-card img {
-    width: 70px;
-    height: 70px;
-    padding: 4px;
-    border-radius: 14px;
-  }
-
-  .featured-brand-card h3 {
-    font-size: 15px;
-  }
-
-  .featured-brand-card .brand-meta {
-    gap: 4px;
-  }
-
-  .featured-brand-card .brand-category {
+.place-loading-text {
+    color: rgba(255,255,255,.42);
     font-size: 9px;
-    padding: 4px 7px;
-  }
-
-  .featured-brand-card a {
-    margin-top: 3px;
-    padding: 7px 11px;
-    font-size: 9px;
-  }
-
-  .featured-brands-eyebrow {
-    font-size: 9px !important;
-    margin-bottom: 7px !important;
-  }
-
- .showroom-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
- }
-
-  .showroom-photo {
-    height: 125px;
-  }
-
-  .showroom-info {
-    padding: 9px;
-  }
-
-  .showroom-info h3 {
-    font-size: 14px;
-  }
-
-  .universe-phone {
-    width: 100px;
-    height: 170px;
-  }
-
-  .universe-scene {
-    height: 330px;
-    transform: scale(.88);
-  }
-
-  .universe-brand {
-    top: 15%;
-    font-size: 38px;
-  }
-
-  .universe-brand-sub {
-    top: calc(15% + 50px);
-    font-size: 8px;
-    letter-spacing: 3px;
-  }
-
+    letter-spacing: 4px;
 }
+
+.place-progress {
+    width: 100%;
+    height: 3px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.12);
+    overflow: hidden;
+}
+
+.place-progress span {
+    display: block;
+    width: 38%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #a76b24, #ffe5ae, #d69a43);
+    box-shadow: 0 0 14px rgba(255,194,104,.8);
+    animation: placeProgress 2.4s ease-in-out infinite;
+}
+
+/* Animations */
+
+@keyframes placeAura {
+    from { transform: scale(.85); opacity: .55; }
+    to { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes placeSweep {
+    0% { transform: translateY(-120px) rotate(-12deg); opacity: 0; }
+    45% { opacity: 1; }
+    100% { transform: translateY(150px) rotate(-12deg); opacity: 0; }
+}
+
+@keyframes placeLogoIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.82);
+        filter: blur(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes placeShine {
+    0%, 20% { background-position: 150% 0; }
+    65%, 100% { background-position: -150% 0; }
+}
+
+@keyframes placeTextIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes placeDivider {
+    from { width: 0; }
+    to { width: min(280px, 65vw); }
+}
+
+@keyframes placeProgress {
+    from { transform: translateX(-110%); }
+    to { transform: translateX(300%); }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .place-logo {
+        letter-spacing: -4px;
+    }
+
+    .place-logo-wrap {
+        padding: 20px;
+    }
+
+    .place-tagline {
+        letter-spacing: 3px;
+    }
+
+    .place-subtitle {
+        letter-spacing: 2px;
+    }
+}
+
+/* Accessibility */
 
 @media (prefers-reduced-motion: reduce) {
-
-  #yourbridge-loader *,
-  #yourbridge-loader *::before,
-  #yourbridge-loader *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
+    #yourbridge-loader *,
+    #yourbridge-loader *::before,
+    #yourbridge-loader *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 
-  .brand-placeholder {
-  width: 100px;
-  height: 100px;
-  display: grid;
-  place-items: center;
-  border-radius: 22px;
-  background: linear-gradient(145deg, #fff, #f3edff);
-  border: 1px solid #e6dcfa;
-  color: #1B1464;
-  font-size: 35px;
-}
 
-@media (max-width: 500px) {
-  .brand-placeholder {
-    width: 70px;
-    height: 70px;
-    border-radius: 14px;
-  }
-}
-
-  .showroom-placeholder {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #EEEBF7, #d9d1f0);
-  color: #1B1464;
-  font-size: 42px;
-  }
-  body.modal-open {
-  overflow: hidden;
-  }
 
   /* MOBILE SHOWROOM CARD FIX */
 @media (max-width: 600px) {
@@ -1748,50 +1600,57 @@ color:#b8a7d1;
 </head>
 <body>
 
-<!-- PAGE LOADER -->
+
+
+<!-- 1PLACE PREMIUM CINEMATIC LOADER -->
+
 <div id="yourbridge-loader">
-  <div class="universe-wrap">
 
-    <div class="universe-brand">
-      YOUR<span>BRIDGE</span>
-    </div>
+    <div class="place-loader">
 
-    <div class="universe-brand-sub">
-      DISCOVER · COMPARE · ENQUIRE
-    </div>
+        <div class="place-texture"></div>
+        <div class="place-light"></div>
 
-    <div class="universe-scene">
+        <div class="place-logo-wrap">
 
-      <div class="universe-phone">
-        <div class="universe-phone-screen">
-          <div class="universe-screen-glow"></div>
+            <div class="place-glass"></div>
 
-          <div class="universe-screen-content">
-            <strong>YOUR<br>BRIDGE</strong>
-            <span>BETTER CHOICES</span>
-            <div class="universe-screen-line"></div>
-          </div>
+            <div class="place-logo">
+                1<span>PLACE</span>
+            </div>
+
         </div>
-      </div>
 
-      <div class="universe-fly-poster">
-        <strong>YOUR<br>BRIDGE</strong>
-        <span>DISCOVER MORE</span>
-      </div>
+        <div class="place-tagline">
+            SAVE YOUR VALUABLE TIME
+        </div>
+
+        <div class="place-divider"></div>
+
+        <div class="place-subtitle">
+            DISCOVER · COMPARE · ENQUIRE
+        </div>
+
+        <div class="place-loading">
+
+            <div class="place-loading-text">
+                CREATING YOUR EXPERIENCE
+            </div>
+
+            <div class="place-progress">
+                <span></span>
+            </div>
+
+        </div>
 
     </div>
 
-    <div class="universe-caption">
-      <strong>YOUR BRIDGE TO BETTER CHOICES</strong>
-      <span>DISCOVER SOMETHING BETTER TODAY</span>
-    </div>
-
-    <div class="universe-progress">
-      <span></span>
-    </div>
-
-  </div>
 </div>
+
+<!-- END 1PLACE LOADER -->
+
+
+
 
 </header>
 
@@ -1814,6 +1673,14 @@ color:#b8a7d1;
       <div class="hero-overlay"></div>
 
       <div class="wrap hero-content">
+
+        <h1 class="hero-seo-title">
+    Find the Best Showrooms in Chennai
+</h1>
+<p>
+    Discover trusted showrooms, compare products
+    and enquire with businesses across Chennai.
+</p>
 
       </div>
 
