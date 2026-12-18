@@ -1,114 +1,651 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f5f4ed">
-<title>YOURBRIDGE CRM</title>
+<title>1PLACE CRM</title>
+
 <style>
 :root{
---ink:#20332c;--muted:#77847d;--sage:#dce8df;
---sage2:#edf3ee;--cream:#f6f5ef;--line:#e6e9e3;
---green:#315c49;--shadow:0 12px 36px rgba(35,58,46,.08)
+--ink:#182b3a;
+--muted:#73818c;
+--sage:#dce9e3;
+--sage2:#eef5f1;
+--cream:#f5f7f5;
+--line:#e4eae7;
+--green:#176b52;
+--shadow:0 18px 48px rgba(24,43,58,.09)
 }
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+
+html{scroll-behavior:smooth}
+
+body{
+margin:0;
+background:radial-gradient(ellipse at 8% 0%,rgba(220,233,227,.72),transparent 34rem),linear-gradient(180deg,#f7f9f7,#f2f5f3);
+color:var(--ink);
+font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
+}
+
 button,input,select{font:inherit}
 button{cursor:pointer}
+
 .app{min-height:100vh}
-.shell{max-width:1120px;margin:auto;padding:22px}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:42px;height:42px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-weight:800}
-.brand strong{font-size:17px}
-.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.7px;margin-top:2px}
-.top-pill{font-size:12px;color:var(--green);background:var(--sage2);padding:8px 12px;border-radius:99px}
-.login-wrap{min-height:calc(100vh - 110px);display:grid;place-items:center}
-.login-card{width:min(100%,460px);background:white;border:1px solid var(--line);border-radius:26px;padding:30px;box-shadow:var(--shadow)}
-.eyebrow{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:800}
-.login-card h1{font-size:29px;line-height:1.15;margin:10px 0 8px}
-.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 24px}
+
+.shell{
+max-width:1240px;
+margin:auto;
+padding:28px
+}
+
+.topbar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px 18px;
+margin-bottom:28px;
+background:rgba(255,255,255,.9);
+border:1px solid var(--line);
+border-radius:20px;
+box-shadow:0 8px 28px rgba(24,43,58,.045);
+backdrop-filter:blur(14px)
+}
+
+/* YB LOGO REMOVED */
+.brand{
+display:flex;
+align-items:center;
+gap:0
+}
+
+.brand strong{
+font-size:16px;
+letter-spacing:.5px;
+color:#183244
+}
+
+.brand small{
+display:block;
+font-size:10px;
+letter-spacing:2.1px;
+color:#7b8983;
+margin-top:2px
+}
+
+.top-pill{
+background:#edf5f0;
+color:#176b52;
+border:1px solid #dcebe2;
+padding:9px 14px;
+font-weight:800;
+letter-spacing:.45px;
+font-size:12px;
+border-radius:99px
+}
+
+.login-wrap{
+min-height:calc(100vh - 150px);
+display:grid;
+place-items:center
+}
+
+.login-card{
+width:min(100%,480px);
+padding:38px;
+background:rgba(255,255,255,.97);
+border:1px solid #e6ece8;
+border-radius:28px;
+box-shadow:0 24px 70px rgba(24,43,58,.10)
+}
+
+.eyebrow{
+font-size:11px;
+letter-spacing:2.3px;
+color:#28775e;
+font-weight:800
+}
+
+.login-card h1{
+color:#183244;
+font-size:32px;
+letter-spacing:-1.2px;
+line-height:1.15;
+margin:10px 0 8px
+}
+
+.sub{
+color:#77858d;
+font-size:14px;
+line-height:1.6;
+margin:0 0 24px
+}
+
 .field{margin:16px 0}
-.field label{display:block;font-size:12px;font-weight:750;margin-bottom:8px}
-.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px 13px;background:#fff;color:var(--ink);outline:none}
-.field input:focus,.field select:focus{border-color:#7d9e88;box-shadow:0 0 0 3px #dce8df88}
+
+.field label{
+display:block;
+font-size:12px;
+font-weight:750;
+letter-spacing:.2px;
+margin-bottom:8px;
+color:#314653
+}
+
+.field input,
+.field select{
+width:100%;
+min-height:50px;
+border:1px solid #e0e8e3;
+border-radius:14px;
+background:#fbfcfb;
+padding:14px 15px;
+color:var(--ink);
+outline:none;
+transition:border-color .18s,box-shadow .18s
+}
+
+.field input:focus,
+.field select:focus{
+border-color:#6ca58b;
+box-shadow:0 0 0 4px rgba(108,165,139,.13)
+}
+
 .password-wrap{position:relative}
+
 .password-wrap input{padding-right:52px}
-.eye{position:absolute;right:8px;top:7px;border:0;background:transparent;color:var(--muted);padding:8px}
-.primary{width:100%;border:0;border-radius:13px;background:var(--green);color:white;padding:14px;font-weight:800;margin-top:8px}
-.primary:disabled{opacity:.65;cursor:wait}
-.hint{font-size:11px;color:var(--muted);text-align:center;margin:15px 0 0;line-height:1.5}
-.notice{display:none;background:#fff6e5;color:#80602b;padding:10px 12px;border-radius:10px;font-size:12px;margin:12px 0;white-space:pre-wrap}
-.login-footer{text-align:center;color:#9aa39d;font-size:11px;margin-top:24px}
-.dashboard{display:none}
-.dash-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:18px 0 22px}
-.dash-head h1{font-size:27px;margin:0 0 5px;letter-spacing:-.7px}
-.dash-head p{margin:0;color:var(--muted);font-size:13px}
-.logout{border:1px solid var(--line);background:white;color:var(--green);padding:10px 14px;border-radius:11px;font-weight:700}
-.stats{display:grid;grid-template-columns:1fr;gap:13px}
-.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:18px}
-.stat span{font-size:12px;color:var(--muted)}
-.stat strong{display:block;font-size:28px;margin-top:9px;letter-spacing:-1px}
-.stat em{font-style:normal;font-size:11px;color:var(--green);display:block;margin-top:3px}
-.panel{background:white;border:1px solid var(--line);border-radius:18px;margin-top:18px;overflow:hidden}
-.panel-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
-.panel-head h2{font-size:16px;margin:0}
-.panel-head small{color:var(--muted)}
-.filters{display:flex;gap:8px;overflow:auto;padding:14px 18px;border-bottom:1px solid var(--line)}
-.filter{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--muted);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700}
-.filter.active{background:var(--sage2);color:var(--green);border-color:#cbdacf}
-.enquiry{padding:16px 20px;border-bottom:1px solid #eff1ed;display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:12px;align-items:center}
+
+.eye{
+position:absolute;
+right:8px;
+top:7px;
+border:0;
+background:transparent;
+color:var(--muted);
+padding:8px
+}
+
+.primary{
+width:100%;
+min-height:51px;
+border:0;
+border-radius:14px;
+background:linear-gradient(135deg,#1b765b,#10543f);
+color:white;
+padding:14px;
+font-weight:800;
+margin-top:8px;
+box-shadow:0 9px 20px rgba(23,107,82,.18);
+transition:transform .18s,box-shadow .18s
+}
+
+.primary:hover{
+transform:translateY(-1px);
+box-shadow:0 13px 24px rgba(23,107,82,.22)
+}
+
+.primary:disabled{
+opacity:.65;
+cursor:wait
+}
+
+.hint{
+font-size:11px;
+color:#87938d;
+text-align:center;
+margin:15px 0 0;
+line-height:1.5
+}
+
+.notice{
+display:none;
+background:#fff6e5;
+color:#80602b;
+padding:10px 12px;
+border-radius:10px;
+font-size:12px;
+margin:12px 0;
+white-space:pre-wrap
+}
+
+.login-footer{
+text-align:center;
+color:#9aa39d;
+font-size:11px;
+margin-top:24px
+}
+
+.dashboard{
+display:none;
+padding-bottom:24px
+}
+
+.dash-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+margin:26px 0 24px;
+padding:27px 28px;
+border-radius:23px;
+background:linear-gradient(120deg,#18394a,#205d50);
+color:white;
+box-shadow:0 16px 34px rgba(24,57,74,.14)
+}
+
+.dash-head .eyebrow{color:#b8dfce}
+
+.dash-head h1{
+font-size:29px;
+color:white;
+letter-spacing:-.9px;
+margin:0 0 5px
+}
+
+.dash-head p{
+margin:0;
+color:rgba(255,255,255,.72);
+font-size:13px
+}
+
+.logout{
+border:1px solid rgba(255,255,255,.25);
+background:rgba(255,255,255,.12);
+color:white;
+padding:11px 16px;
+border-radius:12px;
+font-weight:700
+}
+
+.logout:hover{background:rgba(255,255,255,.2)}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:14px
+}
+
+.stat{
+position:relative;
+overflow:hidden;
+min-height:122px;
+padding:20px 21px;
+background:white;
+border:1px solid #e5ece8;
+border-radius:19px;
+box-shadow:0 8px 24px rgba(24,43,58,.035)
+}
+
+.stat:after{
+content:"";
+position:absolute;
+width:82px;
+height:82px;
+border-radius:50%;
+right:-25px;
+top:-28px;
+background:rgba(220,233,227,.55)
+}
+
+.stat span,
+.stat strong,
+.stat em{
+position:relative;
+z-index:1
+}
+
+.stat span{
+font-size:12px;
+font-weight:700;
+color:#77858d
+}
+
+.stat strong{
+display:block;
+font-size:31px;
+margin-top:9px;
+color:#183244
+}
+
+.stat em{
+font-style:normal;
+font-size:11px;
+color:#28775e;
+display:block;
+margin-top:3px;
+font-weight:700
+}
+
+.panel{
+background:white;
+border:1px solid #e4ebe7;
+border-radius:21px;
+margin-top:20px;
+overflow:hidden;
+box-shadow:0 10px 30px rgba(24,43,58,.045)
+}
+
+.panel-head{
+padding:21px 23px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+border-bottom:1px solid var(--line);
+background:linear-gradient(180deg,#fff,#fcfdfc)
+}
+
+.panel-head h2{
+font-size:17px;
+margin:0;
+color:#203b4a
+}
+
+.panel-head small{
+color:var(--muted);
+font-size:12px
+}
+
+.filters{
+display:flex;
+gap:8px;
+overflow:auto;
+padding:15px 20px;
+border-bottom:1px solid var(--line);
+background:#fbfcfb
+}
+
+.filter{
+white-space:nowrap;
+border:1px solid #e2eae5;
+background:white;
+color:#718079;
+padding:9px 14px;
+border-radius:11px;
+font-size:12px;
+font-weight:700;
+transition:.18s
+}
+
+.filter:hover{
+border-color:#9dbdab;
+color:#176b52
+}
+
+.filter.active{
+background:#176b52;
+border-color:#176b52;
+color:white;
+box-shadow:0 5px 12px rgba(23,107,82,.14)
+}
+
+.enquiry{
+padding:19px 23px;
+border-bottom:1px solid #edf1ee;
+display:grid;
+grid-template-columns:1.3fr 1fr 1fr auto;
+gap:12px;
+align-items:center;
+transition:background .16s
+}
+
+.enquiry:hover{background:#fbfdfb}
 .enquiry:last-child{border:0}
-.person strong{display:block;font-size:13px}
-.person small,.detail{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-.tag{display:inline-block;background:var(--sage2);color:var(--green);padding:6px 9px;border-radius:99px;font-size:10px;font-weight:800}
-.status{font-size:11px;font-weight:800;color:#9a7430}
-.actions{display:flex;gap:6px}
-.actions a{border:1px solid var(--line);background:white;color:var(--green);border-radius:9px;padding:8px 9px;text-decoration:none;font-size:11px;font-weight:750}
-.bottom-nav{display:flex;gap:8px;margin:18px 0 30px}
-.navbtn{flex:1;border:1px solid var(--line);background:white;color:var(--muted);border-radius:13px;padding:13px;font-weight:750}
-.navbtn.active{background:var(--green);border-color:var(--green);color:white}
-.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+
+.person strong{
+display:block;
+font-size:14px;
+color:#203b4a
+}
+
+.person small,
+.detail{
+display:block;
+color:#819087;
+font-size:11px;
+margin-top:4px
+}
+
+.tag{
+display:inline-block;
+background:#edf5f0;
+color:#176b52;
+border:1px solid #dcebe2;
+padding:7px 11px;
+border-radius:99px;
+font-size:10px;
+font-weight:800
+}
+
+.status{
+display:inline-flex;
+align-items:center;
+gap:6px;
+font-size:11px;
+font-weight:800;
+color:#a47728;
+background:#fff8e9;
+padding:6px 9px;
+border-radius:99px
+}
+
+.actions{
+display:flex;
+gap:6px
+}
+
+.actions a{
+border:1px solid #dce8e1;
+background:#f8fbf9;
+color:#176b52;
+border-radius:10px;
+padding:9px 12px;
+text-decoration:none;
+font-size:11px;
+font-weight:750;
+transition:.18s
+}
+
+.actions a:hover{
+background:#176b52;
+color:white;
+border-color:#176b52
+}
+
+.bottom-nav{
+position:sticky;
+bottom:12px;
+z-index:5;
+max-width:420px;
+display:flex;
+gap:8px;
+margin:22px auto 30px;
+padding:7px;
+background:rgba(255,255,255,.93);
+border:1px solid #e2eae5;
+border-radius:17px;
+box-shadow:0 10px 30px rgba(24,43,58,.10);
+backdrop-filter:blur(12px)
+}
+
+.navbtn{
+flex:1;
+border:0;
+background:transparent;
+color:#718079;
+border-radius:12px;
+padding:13px;
+font-weight:750
+}
+
+.navbtn.active{
+background:#176b52;
+color:white;
+box-shadow:0 5px 12px rgba(23,107,82,.16)
+}
+
+.empty{
+padding:42px 24px;
+text-align:center;
+color:#819087;
+font-size:13px
+}
+
+@media(max-width:900px){
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 @media(max-width:700px){
-.shell{padding:16px}
-.topbar{margin-bottom:12px}
-.login-wrap{min-height:calc(100vh - 90px)}
-.login-card{padding:24px 20px;border-radius:22px}
-.login-card h1{font-size:26px}
-.stat{padding:15px}
-.stat strong{font-size:25px}
-.dash-head h1{font-size:23px}
-.enquiry{grid-template-columns:1fr auto;gap:9px;padding:15px}
-.enquiry .meta{grid-column:1}
-.enquiry .actions{grid-column:2;grid-row:1/span 2;flex-direction:column}
+
+.shell{padding:13px}
+
+.topbar{
+padding:12px 13px;
+border-radius:17px;
+margin-bottom:14px
+}
+
+.login-wrap{min-height:calc(100vh - 100px)}
+
+.login-card{
+padding:27px 21px;
+border-radius:23px
+}
+
+.login-card h1{font-size:28px}
+
+.dash-head{
+padding:22px 19px;
+border-radius:19px;
+margin:18px 0
+}
+
+.dash-head h1{font-size:24px}
+
+.dash-head p{
+font-size:12px;
+max-width:230px
+}
+
+.logout{
+padding:9px 11px;
+font-size:12px;
+white-space:nowrap
+}
+
+.stats{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:10px
+}
+
+.stat{
+min-height:105px;
+padding:15px;
+border-radius:16px
+}
+
+.stat strong{font-size:26px}
+
+.panel{border-radius:18px}
+
 .panel-head{padding:16px}
-.top-pill{font-size:10px}
+
+.filters{
+padding:12px;
+gap:7px
+}
+
+.filter{
+padding:8px 11px;
+font-size:11px
+}
+
+.enquiry{
+grid-template-columns:minmax(0,1fr) auto;
+gap:9px;
+padding:15px 14px
+}
+
+.enquiry .meta{grid-column:1}
+
+.enquiry .actions{
+grid-column:2;
+grid-row:1/span 2;
+flex-direction:column;
+justify-content:center
+}
+
+.actions a{
+text-align:center;
+padding:8px 10px
+}
+
+.bottom-nav{
+bottom:8px;
+margin:17px auto 20px
+}
+
+}
+
+@media(max-width:380px){
+
+.top-pill{display:none}
+
+.dash-head{align-items:flex-start}
+
+.logout{
+font-size:11px;
+padding:8px
+}
+
+.enquiry{grid-template-columns:1fr}
+
+.enquiry .actions{
+grid-column:1;
+grid-row:auto;
+flex-direction:row
+}
+
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 <div class="shell">
 
 <header class="topbar">
+
 <div class="brand">
-<div class="logo">YB</div>
-<div><strong>YOURBRIDGE</strong><small>SHOWROOM CRM</small></div>
+<div>
+<strong>1PLACE</strong>
+<small>SHOWROOM CRM</small>
 </div>
+</div>
+
 <div class="top-pill">PRIVATE WORKSPACE</div>
+
 </header>
 
 <!-- SHOWROOM LOGIN ONLY -->
+
 <main id="loginView" class="login-wrap">
+
 <section class="login-card">
-<div class="eyebrow">YOURBRIDGE • SHOWROOM TEAM</div>
+
+<div class="eyebrow">1PLACE • SHOWROOM TEAM</div>
+
 <h1>Welcome back.</h1>
-<p class="sub">Sign in to manage enquiries from your showroom category.</p>
+
+<p class="sub">
+Sign in to manage enquiries from your showroom category.
+</p>
 
 <div class="field">
 <label for="category">Select showroom category</label>
+
 <select id="category">
 <option value="">Choose your category</option>
 <option>Home Appliances</option>
@@ -123,59 +660,99 @@ button{cursor:pointer}
 
 <div class="field">
 <label for="password">Password</label>
+
 <div class="password-wrap">
-<input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+
+<input
+id="password"
+type="password"
+placeholder="Enter your password"
+autocomplete="current-password"
+>
+
 <button class="eye" id="eyeBtn" type="button">◉</button>
+
 </div>
 </div>
 
 <div id="notice" class="notice" role="alert"></div>
-<button class="primary" id="loginBtn" type="button">Continue to CRM →</button>
-<p class="hint">Access is restricted to authorised YOURBRIDGE showroom teams.</p>
-<div class="login-footer">YOURBRIDGE CRM · Simple. Fast. Connected.</div>
+
+<button class="primary" id="loginBtn" type="button">
+Continue to CRM →
+</button>
+
+<p class="hint">
+Access is restricted to authorised 1PLACE showroom teams.
+</p>
+
+<div class="login-footer">
+1PLACE CRM · Simple. Fast. Connected.
+</div>
+
 </section>
 </main>
 
 <!-- SHOWROOM DASHBOARD -->
+
 <main id="dashboardView" class="dashboard">
 
 <div class="dash-head">
+
 <div>
 <div class="eyebrow">SHOWROOM WORKSPACE</div>
 <h1 id="welcomeTitle">Dashboard</h1>
 <p id="welcomeSub">Your enquiry overview at a glance.</p>
 </div>
+
 <button class="logout" id="logoutBtn">Log out ↗</button>
+
 </div>
 
 <section class="stats">
+
 <div class="stat">
 <span>Total Enquiries</span>
 <strong id="totalCount">0</strong>
 <em id="totalCaption">All received</em>
 </div>
+
 </section>
 
 <section class="panel" id="enquiriesPanel">
+
 <div class="panel-head">
+
 <div>
 <h2>Customer Enquiries</h2>
 <small id="listSubtitle">Filter enquiries by product</small>
 </div>
+
 <span class="tag" id="categoryTag">Category</span>
+
 </div>
+
 <div class="filters" id="filters"></div>
+
 <div id="enquiryList">
 <div class="empty">Loading enquiries…</div>
 </div>
+
 </section>
 
 <nav class="bottom-nav">
-<button class="navbtn active" id="dashboardNav">▦ &nbsp; Dashboard</button>
-<button class="navbtn" id="enquiriesNav">☷ &nbsp; Enquiries</button>
+
+<button class="navbtn active" id="dashboardNav">
+▦ &nbsp; Dashboard
+</button>
+
+<button class="navbtn" id="enquiriesNav">
+☷ &nbsp; Enquiries
+</button>
+
 </nav>
 
 </main>
+
 </div>
 </div>
 
@@ -209,20 +786,24 @@ const categoryEmails = {
 };
 
 const productOptions = {
+
 'Home Appliances':[
 'All Enquiries','TV','Fridge','AC','Washing Machine',
 'Water Purifier','Kitchenware','Others','General Enquiry'
 ],
+
 'Automobile':[
 'All Enquiries','Car','Bike','Scooter','Electric Vehicle (EV)',
 'Commercial Vehicle','Used Vehicles','Others','General Enquiry'
 ],
+
 'Furniture':[
 'All Enquiries','Sofa','Bed','Wardrobe','Dining Table',
 'TV Unit','Cot & Mattress','Office Furniture',
 'Modular Furniture','Study Table','Chairs',
 'Kitchen Cabinets','Others','General Enquiry'
 ],
+
 'Home Interior':[
 'All Enquiries','Full Home Interior','Modular Kitchen',
 'Bedroom Interior','Living Room Interior','Wardrobe Design',
@@ -231,6 +812,7 @@ const productOptions = {
 'Space Saving Solutions','Customised Interior',
 'Others','General Enquiry'
 ],
+
 'Construction & Building':[
 'All Enquiries','Construction','Tiles','Granite & Marble',
 'Paints','Plywood & Laminates','Cement','Steel & TMT',
@@ -238,6 +820,7 @@ const productOptions = {
 'Plumbing & Electrical','Glass & Aluminium','Architects',
 'Civil Engineers','Others','General Enquiry'
 ],
+
 'Electronics & Technology':[
 'All Enquiries','Mobile Phones','Laptops & Computers',
 'Computer Accessories','Printers & Scanners',
@@ -247,6 +830,7 @@ const productOptions = {
 'Software & IT Services','Electronics Components',
 'LED Displays & Digital Signage','Others','General Enquiry'
 ],
+
 'Jewellery':[
 'All Enquiries','Gold Jewellery','Silver Jewellery',
 'Diamond Jewellery','Platinum Jewellery','Bridal Jewellery',
@@ -255,6 +839,7 @@ const productOptions = {
 'Artificial Jewellery','Fashion Jewellery','Kids Jewellery',
 'Customised Jewellery','Others','General Enquiry'
 ]
+
 };
 
 let currentCategory = '';
@@ -283,6 +868,7 @@ return String(value ?? '').replace(/[&<>"']/g, char => ({
 }
 
 function formatDate(value) {
+
 if (!value) return 'Date unavailable';
 
 const date = new Date(value);
@@ -298,10 +884,13 @@ year:'numeric',
 hour:'2-digit',
 minute:'2-digit'
 });
+
 }
 
 // CATEGORY LOGIN
+
 async function login() {
+
 hideNotice();
 
 const category = $('category').value;
@@ -318,6 +907,7 @@ return;
 }
 
 const button = $('loginBtn');
+
 button.disabled = true;
 button.textContent = 'Signing in…';
 
@@ -333,6 +923,7 @@ if (error) throw error;
 const user = data.user;
 
 // Verify category account mapping
+
 const {data:access,error:accessError} = await db
 .from('yb_crm_access')
 .select('category_id,role')
@@ -346,6 +937,7 @@ throw new Error('Category access is not configured for this account.');
 }
 
 // Verify selected category
+
 const {data:cat,error:catError} = await db
 .from('yb_categories')
 .select('id,name')
@@ -361,6 +953,7 @@ throw new Error('Selected category does not match this account.');
 currentCategory = category;
 
 // Load only safe category enquiries
+
 await loadEnquiries();
 
 showDashboard();
@@ -379,9 +972,11 @@ button.disabled = false;
 button.textContent = 'Continue to CRM →';
 
 }
+
 }
 
 // SAFE RPC - DOES NOT RETURN CUSTOMER PHONE OR ADDRESS
+
 async function loadEnquiries() {
 
 const {data,error} = await db.rpc('yb_crm_get_enquiries');
@@ -393,12 +988,14 @@ rows = Array.isArray(data) ? data : [];
 }
 
 // DASHBOARD
+
 function showDashboard() {
 
 $('loginView').style.display = 'none';
 $('dashboardView').style.display = 'block';
 
 $('welcomeTitle').textContent = currentCategory;
+
 $('welcomeSub').textContent =
 'Your category enquiries at a glance.';
 
@@ -412,6 +1009,7 @@ showPanel('dashboard');
 }
 
 // PRODUCT FILTERS
+
 function renderFilters() {
 
 const options =
@@ -452,6 +1050,7 @@ renderList();
 }
 
 // ENQUIRY LIST
+
 function renderList() {
 
 const filtered = rows.filter(row => {
@@ -497,6 +1096,7 @@ return `
 <span class="tag">
 ${escapeHTML(row.product_name || 'General Enquiry')}
 </span>
+
 <span class="detail">
 ${escapeHTML(area || 'Location not provided')}
 · ${escapeHTML(row.customer_pincode || '')}
@@ -507,6 +1107,7 @@ ${escapeHTML(area || 'Location not provided')}
 <span class="status">
 ${escapeHTML(row.enquiry_status || 'New')}
 </span>
+
 <span class="detail">
 ${escapeHTML(formatDate(row.created_at))}
 </span>
@@ -514,6 +1115,7 @@ ${escapeHTML(formatDate(row.created_at))}
 
 <div class="actions">
 <a href="tel:${OFFICIAL_PHONE}">Call</a>
+
 <a href="https://wa.me/${OFFICIAL_WA}"
 target="_blank" rel="noopener noreferrer">WhatsApp</a>
 </div>
@@ -526,6 +1128,7 @@ target="_blank" rel="noopener noreferrer">WhatsApp</a>
 }
 
 // NAVIGATION
+
 function showPanel(which) {
 
 $('dashboardNav').classList.toggle(
@@ -544,6 +1147,7 @@ $('listSubtitle').textContent =
 }
 
 // LOGOUT
+
 async function logout() {
 
 try {
@@ -568,6 +1172,7 @@ hideNotice();
 }
 
 // EVENT LISTENERS
+
 $('loginBtn').addEventListener('click',login);
 
 $('password').addEventListener('keydown',event => {
@@ -594,5 +1199,6 @@ showPanel('enquiries');
 });
 
 </script>
+
 </body>
 </html>
