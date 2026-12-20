@@ -731,6 +731,19 @@ Access is restricted to authorised 1PLACE showroom teams.
 
 </div>
 
+  
+<!-- SHOWROOM SELECTION -->
+<div id="showroomSection" style="padding:18px 20px;border-bottom:1px solid #e4eae7;">
+  <div style="font-size:12px;font-weight:800;color:#314653;margin-bottom:10px;">
+    SELECT SHOWROOM
+  </div>
+
+  <div id="showroomList" style="display:flex;gap:8px;overflow-x:auto;">
+    <div class="empty">Loading showrooms...</div>
+  </div>
+</div>
+
+
 <div class="filters" id="filters"></div>
 
 <div id="enquiryList">
@@ -845,6 +858,8 @@ const productOptions = {
 let currentCategory = '';
 let activeFilter = 'All Enquiries';
 let rows = [];
+  let currentCategoryId = '';
+let selectedShowroomId = 'ALL';
 
 const $ = id => document.getElementById(id);
 
@@ -951,10 +966,13 @@ throw new Error('Selected category does not match this account.');
 }
 
 currentCategory = category;
+  currentCategoryId = access.category_id;
+  selectedShowroomId = 'ALL';
 
 // Load only safe category enquiries
 
 await loadEnquiries();
+await loadShowrooms();
 
 showDashboard();
 
@@ -977,9 +995,65 @@ button.textContent = 'Continue to CRM →';
 
 // SAFE RPC - DOES NOT RETURN CUSTOMER PHONE OR ADDRESS
 
+
+  async function loadShowrooms() {
+
+  const { data, error } = await db
+  .rpc('yb_crm_get_showrooms');
+
+  if (error) throw error;
+
+  const showrooms = Array.isArray(data) ? data : [];
+
+  const list = $('showroomList');
+
+  list.innerHTML = `
+    <button type="button"
+      class="filter active"
+      data-showroom="ALL">
+      All Showrooms
+    </button>
+
+    ${showrooms.map(showroom => `
+      <button type="button"
+        class="filter"
+        data-showroom="${escapeHTML(showroom.id)}">
+        ${escapeHTML(showroom.name)}
+      </button>
+    `).join('')}
+
+    <button type="button"
+      class="filter"
+      data-showroom="COMMON">
+      Common Enquiries
+    </button>
+  `;
+
+  list.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', () => {
+      selectShowroom(button.dataset.showroom);
+    });
+  });
+  }
+
+  function selectShowroom(showroomId) {
+
+  selectedShowroomId = showroomId;
+
+  $('showroomList').querySelectorAll('button').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.showroom === showroomId
+    );
+  });
+
+  renderList();
+  }
+  
 async function loadEnquiries() {
 
-const {data,error} = await db.rpc('yb_crm_get_enquiries');
+const {data,error} = await db
+  .rpc('yb_crm_get_enquiries_by_showroom_v2');
 
 if (error) throw error;
 
@@ -1055,18 +1129,31 @@ function renderList() {
 
 const filtered = rows.filter(row => {
 
-if (activeFilter === 'All Enquiries') {
-return true;
-}
+  // SHOWROOM FILTER
+  if (selectedShowroomId === 'COMMON') {
+    if (row.showroom_id !== null) return false;
+  }
+  else if (selectedShowroomId !== 'ALL') {
+    if (row.showroom_id !== selectedShowroomId) return false;
+  }
 
-return (row.product_name || 'General Enquiry') === activeFilter;
+  // PRODUCT FILTER
+  if (activeFilter === 'All Enquiries') {
+    return true;
+  }
+
+  return (row.product_name || 'General Enquiry') === activeFilter;
 
 });
 
-$('totalCount').textContent = rows.length;
+$('totalCount').textContent = filtered.length;
 
 $('totalCaption').textContent =
-`${currentCategory} enquiries`;
+selectedShowroomId === 'COMMON'
+  ? 'Common enquiries'
+  : selectedShowroomId === 'ALL'
+    ? `${currentCategory} enquiries`
+    : 'Selected showroom enquiries';
 
 if (!filtered.length) {
 
@@ -1096,6 +1183,16 @@ return `
 <span class="tag">
 ${escapeHTML(row.product_name || 'General Enquiry')}
 </span>
+
+${row.showroom_name ? `
+<span class="tag">
+${escapeHTML(row.showroom_name)}
+</span>
+` : `
+<span class="tag">
+Common Enquiry
+</span>
+`}
 
 <span class="detail">
 ${escapeHTML(area || 'Location not provided')}
