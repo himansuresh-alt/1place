@@ -400,17 +400,33 @@ h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
     </div>
   </div>
 
-  <div class="card">
-    <button class="btn light" onclick="backToDistributionCategories()">
-      ← Back to Categories
-    </button>
 
-    <h3 id="distributionTitle" style="margin-top:15px">
-      Category Enquiries
-    </h3>
+<div class="card">
 
-    <div id="distributionEnquiries" class="list"></div>
-  </div>
+  <button
+    id="distributionBackCategories"
+    class="btn light hidden"
+    onclick="backToDistributionCategories()">
+    ← Back to Categories
+  </button>
+
+  <h3 id="distributionTitle" style="margin-top:15px">
+    Select a Category
+  </h3>
+
+  <div id="distributionShowrooms" class="list"></div>
+
+  <button
+    id="distributionBackShowrooms"
+    class="btn light hidden"
+    onclick="backToDistributionShowrooms()">
+    ← Back to Showrooms
+  </button>
+
+  <div id="distributionEnquiries" class="list"></div>
+
+</div>
+
     </div>
     <div class="panel" id="homepagePanel">
 
@@ -1304,22 +1320,134 @@ async function loadDistribution() {
   }
 }
 
+
 async function openDistributionCategory(categoryId) {
   distributionSelectedCategory = categoryId;
 
-  const category = categories.find(c => c.id === categoryId);
+  const category = categories.find(
+    c => String(c.id) === String(categoryId)
+  );
+
+  const title = category?.name || "Category";
+
+  $("distributionTitle").textContent = title + " – Showrooms";
+
+  $("distributionCategories").classList.add("hidden");
+  $("distributionShowrooms").classList.remove("hidden");
+  $("distributionEnquiries").innerHTML = "";
+  $("distributionBackCategories").classList.remove("hidden");
+  $("distributionBackShowrooms").classList.add("hidden");
+
+  const box = $("distributionShowrooms");
+  box.innerHTML = "<p class='hint'>Loading showrooms...</p>";
+
+  try {
+    const categoryIds = [
+      categoryId,
+      ...categories
+        .filter(c => String(c.parent_id) === String(categoryId))
+        .map(c => c.id)
+    ];
+
+    const { data, error } = await db
+      .from("yb_enquiries")
+      .select("showroom_id")
+.in("category_id", categoryIds);
+
+    if (error) throw error;
+
+    const counts = {};
+
+    (data || []).forEach(x => {
+      if (x.showroom_id) {
+        counts[x.showroom_id] =
+          (counts[x.showroom_id] || 0) + 1;
+      }
+    });
+
+    const categoryShowrooms = showrooms.filter(s =>
+      categoryIds.some(id =>
+        String(id) === String(s.category_id)
+      )
+    );
+
+    const showroomHTML = categoryShowrooms.map(s => `
+      <div class="item">
+        <div class="iteminfo">
+          <strong>${esc(s.name)}</strong>
+          <small>${counts[s.id] || 0} Customer Enquiries</small>
+        </div>
+        <button class="btn light"
+          onclick="openDistributionShowroom('${s.id}')">
+          View
+        </button>
+      </div>
+    `).join("");
+
+    const commonCount = (data || []).filter(
+      x => !x.showroom_id
+    ).length;
+
+    const commonHTML = commonCount ? `
+      <div class="item">
+        <div class="iteminfo">
+          <strong>Common Enquiries</strong>
+          <small>${commonCount} Customer Enquiries</small>
+        </div>
+        <button class="btn light"
+          onclick="openDistributionCommonEnquiries()">
+          View
+        </button>
+      </div>
+    ` : "";
+
+    box.innerHTML =
+      showroomHTML + commonHTML ||
+      "<p class='hint'>No showrooms or enquiries found.</p>";
+
+  } catch (error) {
+    box.innerHTML =
+      "<p class='hint'>Error: " + esc(error.message) + "</p>";
+  }
+}
+
+
+async function openDistributionShowroom(showroomId) {
+  const showroom = showrooms.find(
+    s => String(s.id) === String(showroomId)
+  );
+
+  if (!showroom) {
+    toast("Showroom not found");
+    return;
+  }
 
   $("distributionTitle").textContent =
-    (category?.name || "Category") + " Enquiries";
+    showroom.name + " – Customer Enquiries";
+
+  $("distributionShowrooms").classList.add("hidden");
+  $("distributionEnquiries").classList.remove("hidden");
+  $("distributionBackCategories").classList.add("hidden");
+  $("distributionBackShowrooms").classList.remove("hidden");
 
   const box = $("distributionEnquiries");
   box.innerHTML = "<p class='hint'>Loading enquiries...</p>";
 
   try {
+    const categoryIds = [
+      distributionSelectedCategory,
+      ...categories
+        .filter(c =>
+          String(c.parent_id) === String(distributionSelectedCategory)
+        )
+        .map(c => c.id)
+    ];
+
     const { data, error } = await db
       .from("yb_enquiries")
       .select("*")
-      .eq("category_id", categoryId)
+      .in("category_id", categoryIds)
+      .eq("showroom_id", showroomId)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -1329,11 +1457,13 @@ async function openDistributionCategory(categoryId) {
         <div class="iteminfo">
           <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
           <small>Phone: ${esc(x.customer_phone)}</small>
+          <small>Address: ${esc(x.customer_address)}</small>
           <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
+          <small>Enquiry Type: ${esc(x.enquiry_type || "General")}</small>
           <small>Enquiry Status: ${esc(x.enquiry_status || "New")}</small>
         </div>
       </div>
-    `).join("") || "<p class='hint'>No enquiries found.</p>";
+    `).join("") || "<p class='hint'>No enquiries found for this showroom.</p>";
 
   } catch (error) {
     box.innerHTML =
@@ -1341,12 +1471,93 @@ async function openDistributionCategory(categoryId) {
   }
 }
 
+async function openDistributionCommonEnquiries() {
+  const category = categories.find(
+    c => String(c.id) === String(distributionSelectedCategory)
+  );
+
+  $("distributionTitle").textContent =
+    (category?.name || "Category") + " – Common Enquiries";
+
+  $("distributionShowrooms").classList.add("hidden");
+  $("distributionEnquiries").classList.remove("hidden");
+  $("distributionBackCategories").classList.add("hidden");
+  $("distributionBackShowrooms").classList.remove("hidden");
+
+  const box = $("distributionEnquiries");
+  box.innerHTML = "<p class='hint'>Loading common enquiries...</p>";
+
+  try {
+    const categoryIds = [
+      distributionSelectedCategory,
+      ...categories
+        .filter(c =>
+          String(c.parent_id) === String(distributionSelectedCategory)
+        )
+        .map(c => c.id)
+    ];
+
+    const { data, error } = await db
+      .from("yb_enquiries")
+      .select("*")
+      .in("category_id", categoryIds)
+      .is("showroom_id", null)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    box.innerHTML = (data || []).map(x => `
+      <div class="item">
+        <div class="iteminfo">
+          <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
+          <small>Phone: ${esc(x.customer_phone)}</small>
+          <small>Address: ${esc(x.customer_address)}</small>
+          <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
+          <small>Enquiry Type: ${esc(x.enquiry_type || "General")}</small>
+          <small>Enquiry Status: ${esc(x.enquiry_status || "New")}</small>
+        </div>
+      </div>
+    `).join("") || "<p class='hint'>No common enquiries found.</p>";
+
+  } catch (error) {
+    box.innerHTML =
+      "<p class='hint'>Error: " + esc(error.message) + "</p>";
+  }
+}
+  
+function backToDistributionShowrooms() {
+  $("distributionEnquiries").innerHTML = "";
+  $("distributionEnquiries").classList.add("hidden");
+
+  $("distributionShowrooms").classList.remove("hidden");
+  $("distributionBackCategories").classList.remove("hidden");
+  $("distributionBackShowrooms").classList.add("hidden");
+
+  const category = categories.find(
+    c => String(c.id) === String(distributionSelectedCategory)
+  );
+
+  $("distributionTitle").textContent =
+    (category?.name || "Category") + " – Showrooms";
+}
+
 function backToDistributionCategories() {
   distributionSelectedCategory = null;
+
+  $("distributionShowrooms").classList.add("hidden");
+  $("distributionEnquiries").classList.add("hidden");
+  $("distributionCategories").classList.remove("hidden");
+
+  $("distributionBackCategories").classList.add("hidden");
+  $("distributionBackShowrooms").classList.add("hidden");
+
+  $("distributionTitle").textContent = "Select a Category";
+
   $("distributionEnquiries").innerHTML = "";
-  $("distributionTitle").textContent = "Category Enquiries";
+
   loadDistribution();
 }
+
 // =====================================
 // IMAGE COMPRESSION BELOW 500 KB
 // =====================================
