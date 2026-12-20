@@ -2234,7 +2234,10 @@ box-shadow:0 5px 20px #0003;
     Showrooms
 
   </a>
-
+<a href="#" onclick="openCommonEnquiry(); return false;">
+  <span>✉</span>
+  Enquiry
+</a>
   <a href="#brandsSection">
 
     <span>✦</span>
@@ -3530,6 +3533,105 @@ function setupClearFilter() {
    ENQUIRY MODAL OPEN
 ===================================== */
 
+function openCommonEnquiry() {
+
+  activeShowroom = null;
+
+  const categorySelect = $("enqCategory");
+
+  $("enquiryTitle").textContent = "Save Time. Find Better.";
+  $("enquiryContext").textContent =
+    "Tell us what you are looking for. We will help you find the right showroom.";
+
+  const mainCategoryNames = [
+    "Automobile",
+    "Home Appliances",
+    "Bikes",
+    "EV Bikes",
+    "EV Cars",
+    "Furniture",
+    "Home Interior",
+    "Electronics & Technology",
+    "Construction & Building",
+    "Jewellery"
+  ];
+
+  const mainCategories = categories.filter(category =>
+    mainCategoryNames.some(name =>
+      name.toLowerCase() === category.name.trim().toLowerCase()
+    )
+  );
+
+  categorySelect.innerHTML =
+    '<option value="">Select Category</option>' +
+    mainCategories.map(category =>
+      `<option value="${category.id}">${esc(category.name)}</option>`
+    ).join("");
+
+  $("enqProduct").innerHTML =
+    '<option value="">Select Product</option>';
+
+  $("enqType").value = "";
+
+  $("enquiryModal").classList.add("open");
+document.body.classList.add("modal-open");
+
+  const productSelect = $("enqProduct");
+
+categorySelect.addEventListener("change", function() {
+
+  const selectedCategory = categories.find(category =>
+    String(category.id) === String(this.value)
+  );
+
+  const productKey = selectedCategory?.name
+    .trim()
+    .toLowerCase();
+
+  const productList = {
+    "home appliances": [
+      "TV", "Fridge", "AC", "Washing Machine",
+      "Water Purifier", "Kitchenware", "Others"
+    ],
+    "automobile": [
+      "Car", "Bike", "Scooter", "Electric Vehicle (EV)",
+      "Commercial Vehicle", "Used Vehicles", "Others"
+    ],
+    "furniture": [
+      "Sofa", "Bed", "Wardrobe", "Dining Table",
+      "TV Unit", "Office Furniture", "Others"
+    ],
+    "home interior": [
+      "Full Home Interior", "Modular Kitchen",
+      "Bedroom Interior", "Living Room Interior",
+      "Others"
+    ],
+    "construction & building": [
+      "Construction", "Tiles", "Granite & Marble",
+      "Paints", "Cement", "Steel & TMT", "Others"
+    ],
+    "electronics & technology": [
+      "Mobile Phones", "Laptops & Computers",
+      "Computer Accessories", "Printers & Scanners",
+      "Others"
+    ],
+    "jewellery": [
+      "Gold Jewellery", "Silver Jewellery",
+      "Diamond Jewellery", "Bridal Jewellery", "Others"
+    ]
+  };
+
+  const products = productList[productKey] || [];
+
+  productSelect.innerHTML =
+    '<option value="">Select Product</option>' +
+    products.map(product =>
+      `<option value="${esc(product)}">${esc(product)}</option>`
+    ).join("");
+
+});
+}
+  
 function openEnquiry(showroomId) {
   activeShowroom = showrooms.find(showroom =>
   String(showroom.id) === String(showroomId)
