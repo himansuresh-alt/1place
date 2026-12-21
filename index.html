@@ -4,7 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1B1464">
+<meta name="robots" content="index, follow, max-image-preview:large">
 
+  <meta property="og:type" content="website">
+<meta property="og:site_name" content="1Place">
+<meta property="og:title" content="1Place – Find Showrooms in Chennai | Compare & Enquire">
+<meta property="og:description" content="Discover and compare showrooms in Chennai. Explore products, find trusted stores and send enquiries easily with 1Place.">
+<meta property="og:url" content="https://www.1place.in/">
+
+  <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="1Place – Find Showrooms in Chennai">
+<meta name="twitter:description" content="Discover, compare and enquire with showrooms across Chennai.">
 <title>1Place.in – Find Showrooms in Chennai | Compare & Enquire</title>
 
 <meta name="description" content="Find the best showrooms in Chennai with 1Place.in. Explore furniture, home appliances, automobiles, jewellery, electronics and more. Discover showrooms and enquire easily.">
@@ -12,11 +22,6 @@
   <meta name="keywords" content="showrooms in Chennai, best showrooms in Chennai, showroom directory Chennai, home appliances showrooms Chennai, furniture showrooms Chennai, car showrooms Chennai, bike showrooms Chennai, jewellery showrooms Chennai, electronics showrooms Chennai, interior designers Chennai">
   <link rel="canonical" href="https://www.1place.in/">
 
-  <meta property="og:type" content="website">
-<meta property="og:title" content="1Place.in – Find Showrooms in Chennai">
-<meta property="og:description" content="Discover showrooms, brands and products across Chennai. Compare options and enquire easily with 1Place.">
-<meta property="og:url" content="https://www.1place.in/">
-<meta property="og:site_name" content="1Place">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1764,6 +1769,26 @@ box-shadow:0 5px 20px #0003;
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "1Place",
+      "url": "https://www.1place.in/"
+    },
+    {
+      "@type": "WebSite",
+      "name": "1Place",
+      "url": "https://www.1place.in/",
+      "description": "Discover, compare and enquire with showrooms across Chennai."
+    }
+  ]
+}
+</script>
+  
 </head>
 <body>
 
@@ -3266,6 +3291,30 @@ function getFilteredShowrooms() {
     searchInput?.value || ""
   ).trim().toLowerCase();
 
+  
+const productCategoryKeywords = {
+  "home appliances": [
+    "tv", "television", "smart tv",
+    "fridge", "refrigerator",
+    "washing machine", "ac",
+    "air conditioner", "microwave",
+    "mixer grinder", "grinder",
+    "air cooler", "water heater"
+  ],
+
+  "electronics & technology": [
+    "laptop", "computer", "desktop",
+    "mobile", "smartphone", "tablet",
+    "printer", "monitor"
+  ]
+};
+
+const matchedProductCategory = Object.entries(productCategoryKeywords)
+  .find(([categoryName, keywords]) =>
+    keywords.includes(searchText)
+  );
+
+
   return showrooms.filter(showroom => {
 
     // Main category and optional subcategory matching
@@ -3273,47 +3322,57 @@ const assignedCategory = categories.find(category =>
   String(category.id) === String(showroom.category_id)
 );
 
-const matchesCategory = selectedCategory
-  ? String(showroom.category_id) === String(selectedCategory)
-  : selectedMainCategory
-    ? (
-        String(showroom.category_id) === String(selectedMainCategory) ||
-        String(assignedCategory?.parent_id) === String(selectedMainCategory)
-      )
-    : true;
+    const parentCategory = categories.find(category =>
+  String(category.id) === String(assignedCategory?.parent_id)
+);
 
-    // Existing showroom search
-    const searchableText = [
+const searchCategoryName = (
+  parentCategory?.name || assignedCategory?.name || ""
+).trim().toLowerCase();
 
-      showroom.name,
-      showroom.title,
-      showroom.description,
-      showroom.address,
-      showroom.area,
-      showroom.city,
-      showroom.phone
+const matchesCategory = matchedProductCategory
+  ? searchCategoryName === matchedProductCategory[0]
+  : selectedCategory
+    ? String(showroom.category_id) === String(selectedCategory)
+    : selectedMainCategory
+      ? (
+          String(showroom.category_id) === String(selectedMainCategory) ||
+          String(assignedCategory?.parent_id) === String(selectedMainCategory)
+        )
+      : true;
 
-    ].filter(Boolean).join(" ").toLowerCase();
+const searchableText = [
 
-    const matchesSearch =
-      !searchText ||
-      searchableText.includes(searchText) ||
-      products.some(product => {
+  showroom.name,
+  showroom.title,
+  showroom.description,
+  showroom.address,
+  showroom.area,
+  showroom.city,
+  showroom.phone,
+  assignedCategory?.name
 
-        if (
-          String(product.showroom_id) !== String(showroom.id)
-        ) return false;
+].filter(Boolean).join(" ").toLowerCase();
 
-        return [
+const productKeywordMatch = products.some(product => {
 
-          product.name,
-          product.title,
-          product.description
+  if (
+    String(product.showroom_id) !== String(showroom.id)
+  ) return false;
 
-        ].filter(Boolean).join(" ").toLowerCase()
-          .includes(searchText);
+  return [
+    product.name,
+    product.title,
+    product.description
+  ].filter(Boolean).join(" ").toLowerCase().includes(searchText);
 
-      });
+});
+
+   const matchesSearch =
+  !searchText ||
+  (Boolean(matchedProductCategory) && matchesCategory) ||
+  searchableText.includes(searchText) ||
+  productKeywordMatch;
 
     return matchesCategory && matchesSearch;
 
