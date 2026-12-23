@@ -1763,7 +1763,40 @@ box-shadow:0 5px 20px #0003;
   object-fit: contain;
   background: #000;
 }
+.theads-floating {
+  position: fixed;
+  right: 14px;
+  bottom: 90px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 50px;
+  background: #172b4d;
+  border: 1px solid #f59b32;
+  color: white;
+  text-decoration: none;
+  box-shadow: 0 6px 20px #0003;
+}
 
+.tads-logo {
+  width: 65px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.tads-label {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.tads-sub {
+  display: block;
+  font-size: 9px;
+  color: #ffd28a;
+  margin-top: 4px;
+}
   
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4210,5 +4243,21 @@ function startBannerSlider() {
 }
 
 </script>
+
+  <a href="https://theads.in/"
+   class="theads-floating"
+   target="_blank"
+   rel="noopener noreferrer">
+
+  <img src="59-logo.png"
+       class="tads-logo"
+       alt="59 Mins">
+
+  <span>
+    <span class="tads-label">Sales Store</span>
+    <span class="tads-sub">SHOP TODAY'S DEAL</span>
+  </span>
+
+  </a>
 </body>
 </html>
