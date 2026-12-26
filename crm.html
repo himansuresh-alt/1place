@@ -614,6 +614,10 @@ function openSheet(id) {
       ${link('hello','👋 Introduce')}${link('price','₹ Price')}${link('visit','🏬 Invite to visit')}</div>`
     : '<div class="note">Customer number is private. 1PLACE office will connect you.</div>'}
 
+    <h3>Visit coupon</h3>
+    <button class="chip" id="couponBtn">🎟 Check / Claim coupon</button>
+    <div id="couponBox"></div>
+
     <h3>Update status</h3>
     <div class="wrap-chips" id="statusButtons">
       ${STATUSES.map(s => `<button class="chip ${s === r.status ? 'on' : ''}">${s}</button>`).join('')}
@@ -621,6 +625,7 @@ function openSheet(id) {
 
   $('closeSheet').onclick = closeSheet;
   $('quoteBtn').onclick = () => openQuote(r);
+  $('couponBtn').onclick = () => showCoupon(r);
   [...$('statusButtons').children].forEach((button, i) => button.onclick = () => setStatus(r, STATUSES[i]));
   $('sheet').classList.remove('hidden');
 }
@@ -716,6 +721,10 @@ async function previewQuote(r) {
   button.textContent = 'Preparing…';
 
   try {
+    let coupon;
+    try { coupon = await getCoupon(r.key); }
+    catch (error) { console.error(error); toast('Coupon varala. crm_coupon.sql run pannunga.'); return; }
+
     for (const f of session.files) f.url = f.url || await uploadQuoteImage(f.file);
     if (session !== quote) return;
 
@@ -729,7 +738,8 @@ async function previewQuote(r) {
       '*1PLACE Quotation*', 'Ref: ' + (r.key || '-'), ...lines,
       'Stock: ' + $('qStock').value,
       offers.length ? 'Offers: ' + offers.join(', ') : '',
-      ...session.files.map((f, i) => `Image ${i + 1}: ${f.url}`)
+      ...session.files.map((f, i) => `Image ${i + 1}: ${f.url}`),
+      `\n🎟 *${COUPON_PERCENT}% Visit Coupon: ${coupon.code}*\nShowroom: ${r.showroom_name || 'participating showroom'}\nValid till ${couponDate(coupon.expires_at)}. Showroom-la indha code-a kaattunga. One time use.`
     ].filter(Boolean).join('\n');
 
     $('qText').textContent = text;
@@ -750,6 +760,44 @@ function closeQuote() {
   quote = null;
   $('quote').classList.add('hidden');
   $('quoteBody').innerHTML = '';
+}
+
+/* ================= VISIT COUPON ================= */
+
+const COUPON_PERCENT = 5;
+
+// Oru enquiry-ku oru code dhaan. Database-la save aagum.
+async function getCoupon(id, claim = false) {
+  const { data, error } = await db.rpc('yb_crm_coupon', { p_id: id, p_claim: claim });
+  if (error || !data) throw error || new Error('Coupon not available');
+  return data;
+}
+
+const couponDate = v => new Date(v).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+
+async function showCoupon(r) {
+  const box = $('couponBox');
+  box.textContent = 'Loading…';
+  try {
+    const c = await getCoupon(r.key);
+    const expired = new Date(c.expires_at) < new Date();
+    box.innerHTML = `<div class="bubble"><b>${esc(c.code)}</b> · ${COUPON_PERCENT}% discount
+${c.claimed_at ? '✅ Claimed on ' + couponDate(c.claimed_at) : (expired ? '⌛ Expired on ' : 'Valid till ') + couponDate(c.expires_at)}</div>
+      ${c.claimed_at || expired ? '' : '<button class="btn" id="claimBtn" style="width:100%;margin-top:8px">Mark as claimed</button>'}`;
+    const button = box.querySelector('#claimBtn');
+    if (!button) return;
+    button.onclick = async () => {
+      // rendu thadava amukkinaa dhaan claim aagum
+      if (!button.dataset.sure) { button.dataset.sure = '1'; button.textContent = 'Confirm: customer code kaattinaara?'; return; }
+      button.disabled = true;
+      try { await getCoupon(r.key, true); toast('Coupon claimed'); }
+      catch (error) { console.error(error); toast('Claim save aagala'); }
+      if (box.isConnected) showCoupon(r);
+    };
+  } catch (error) {
+    console.error(error);
+    box.textContent = 'Coupon varala. crm_coupon.sql run pannunga.';
+  }
 }
 
 /* ================= EVENTS ================= */
