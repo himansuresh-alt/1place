@@ -179,6 +179,8 @@ h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
  .item{align-items:flex-start;flex-wrap:wrap}
  .actions{width:100%;padding-left:68px}
 }
+.drag{touch-action:none;cursor:grab;font-size:22px;padding:8px 6px;user-select:none;-webkit-user-select:none}
+.item.dragging{outline:2px solid var(--o);background:#fff7ef}
 </style>
 </head>
 
@@ -239,6 +241,7 @@ h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
     <button class="active" onclick="page('dashboard',this)">📊 Dashboard</button>
     <button onclick="page('categories',this)">🗂 Categories</button>
     <button onclick="page('showrooms',this)">🏬 Showrooms</button>
+    <button onclick="page('arrange',this)">↕️ Move / Edit Showroom</button>
     <button onclick="page('branches',this)">📍 Branches</button>
     <button onclick="page('products',this)">📦 Products</button>
     <button onclick="page('enquiries',this)">✉️ Enquiries</button>
@@ -284,6 +287,15 @@ h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
      </form>
     </div>
     <div class="card"><h3>Categories</h3><div id="categoryList" class="list"></div></div>
+   </div>
+
+   <div class="panel" id="arrangePanel">
+    <div class="card">
+     <div class="field"><label>Category</label><select id="arrangeCategory" onchange="renderArrange()"></select></div>
+     <p class="hint">☰ pidichu mela / keela drag pannunga. Apparam Save Order press pannunga.</p>
+     <div id="arrangeList" class="list"></div>
+     <button class="btn full" id="saveOrderBtn" onclick="saveOrder()">Save Order</button>
+    </div>
    </div>
 
    <div class="panel" id="showroomsPanel">
@@ -664,6 +676,7 @@ function page(name,button){
   dashboard:"Dashboard",
   categories:"Categories",
   showrooms:"Showrooms",
+  arrange:"Move / Edit Showroom",
   branches:"Branches",
   products:"Products",
   enquiries:"Enquiries",
@@ -778,7 +791,8 @@ async function refreshAll(){
   }
 
   categories = c.data || [];
-  showrooms = s.data || [];
+  showrooms = (s.data || []).sort((a,b) => (a.display_order||0)-(b.display_order||0));
+  arrangeIds = showrooms.map(x => String(x.id));
   branches = b.data || [];
   products = p.data || [];
 
@@ -797,6 +811,7 @@ async function refreshAll(){
 // =====================================
 
 function renderAll(){
+ renderArrange();
  $("nCategories").textContent = categories.length;
  $("nShowrooms").textContent = showrooms.length;
 
@@ -860,6 +875,105 @@ function updateShowroomSubcategories(selectedId = ""){
   subcategories.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
  if(selectedId && subcategories.some(x => x.id === selectedId)){
   $("showroomCategory").value = selectedId;
+ }
+}
+
+// =====================================
+// MOVE / EDIT SHOWROOM
+// =====================================
+var arrangeIds = [];
+
+function renderArrange(){
+ const select = $("arrangeCategory");
+ const chosen = select.value;
+ select.innerHTML = '<option value="">All Showrooms</option>' +
+  categories.filter(c => !c.parent_id).map(main =>
+   `<option value="${esc(main.id)}">${esc(main.name)}</option>` +
+   categories.filter(c => c.parent_id === main.id).map(sc =>
+    `<option value="${esc(sc.id)}">↳ ${esc(sc.name)}</option>`).join("")
+  ).join("");
+ select.value = chosen;
+ const cat = select.value;
+
+ const rows = arrangeIds
+  .map(id => showrooms.find(s => String(s.id) === id))
+  .filter(s => {
+   if(!s) return false;
+   if(!cat) return true;
+   const c = categories.find(x => x.id === s.category_id);
+   return String(s.category_id) === cat || String(c?.parent_id) === cat;
+  });
+
+ $("arrangeList").innerHTML = rows.map(s => `
+  <div class="item" data-id="${esc(s.id)}">
+   <span class="drag" onpointerdown="startDrag(event)">☰</span>
+   <div class="iteminfo"><strong>${esc(s.name)}</strong><small>${esc(s.area || s.city || "")}</small></div>
+   <div class="actions">
+    <button class="btn light" onclick="moveTop(this)">⬆ Top</button>
+    <button class="btn light" onclick="editArranged(this)">Edit</button>
+   </div>
+  </div>`).join("") || "<p class='hint'>Indha category-la showroom illa.</p>";
+}
+
+// Visible rows swap only among their own positions; other categories stay put
+function applyArrange(){
+ const visible = [...$("arrangeList").querySelectorAll(".item")].map(x => x.dataset.id);
+ const set = new Set(visible);
+ let n = 0;
+ arrangeIds = arrangeIds.map(id => set.has(id) ? visible[n++] : id);
+}
+
+function moveTop(button){
+ $("arrangeList").prepend(button.closest(".item"));
+ applyArrange();
+}
+
+function editArranged(button){
+ const id = button.closest(".item").dataset.id;
+ page("showrooms", document.querySelector(`.nav button[onclick*="'showrooms'"]`));
+ editItem("showroom", id);
+}
+
+function startDrag(e){
+ e.preventDefault();
+ const row = e.target.closest(".item");
+ row.classList.add("dragging");
+
+ const move = ev => {
+  if(ev.clientY < 80) window.scrollBy(0,-12);
+  if(ev.clientY > window.innerHeight - 80) window.scrollBy(0,12);
+  const next = [...$("arrangeList").querySelectorAll(".item")].find(x => {
+   const r = x.getBoundingClientRect();
+   return x !== row && ev.clientY < r.top + r.height / 2;
+  });
+  $("arrangeList").insertBefore(row, next || null);
+ };
+ const end = () => {
+  row.classList.remove("dragging");
+  document.removeEventListener("pointermove", move);
+  document.removeEventListener("pointerup", end);
+  document.removeEventListener("pointercancel", end);
+  applyArrange();
+ };
+ document.addEventListener("pointermove", move);
+ document.addEventListener("pointerup", end);
+ document.addEventListener("pointercancel", end);
+}
+
+async function saveOrder(){
+ const button = $("saveOrderBtn");
+ button.disabled = true;
+ try{
+  const results = await Promise.all(arrangeIds.map((id,i) =>
+   db.from("yb_showrooms").update({display_order:i+1}).eq("id",id).select("id")));
+  const failed = results.find(r => r.error || !r.data.length);
+  if(failed) throw new Error(failed.error?.message || "Update permission illa");
+  await refreshAll();
+  toast("Order saved");
+ }catch(error){
+  toast("Order save aagala: " + error.message);
+ }finally{
+  button.disabled = false;
  }
 }
 

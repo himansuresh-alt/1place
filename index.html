@@ -3099,7 +3099,7 @@ async function loadCatalogue() {
     if (productResult.error) throw productResult.error;
 
     categories = categoryResult.data || [];
-    showrooms = showroomResult.data || [];
+    showrooms = (showroomResult.data || []).sort((a,b) => (a.display_order||0)-(b.display_order||0));
     products = productResult.data || [];
 
     renderCategories();
