@@ -245,7 +245,19 @@ const EMAILS = {
 
 const STATUSES = ['New','Contacted','Follow-up','Won','Lost'];
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Showroom secret link: crm.html?k=...
+const LINK = new URLSearchParams(location.search).get('k');
+let uploadKey = '';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
+  LINK ? { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'showroom-link' } } : undefined);
+
+const LINK_RPC = {
+  yb_crm_get_enquiries_by_showroom_v2: 'yb_link_leads',
+  yb_crm_update_status: 'yb_link_status',
+  yb_crm_coupon: 'yb_link_coupon'
+};
+const rpc = (name, args = {}) => LINK ? db.rpc(LINK_RPC[name], { ...args, p_k: LINK }) : db.rpc(name, args);
 
 /* ================= STATE ================= */
 
@@ -333,7 +345,7 @@ function waLink(row, template) {
     ? toCustomer[template || 'hello']
     : `Hello 1PLACE, please connect us with this customer.\nRef: ${row.key || '-'}\nName: ${name}\nEnquiry: ${item}\nArea: ${area(row)}\nShowroom: ${shop}`;
 
-  return `https://wa.me/${number ? '91' + number : OFFICE_WA}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number ? '91' + number : ''}?text=${encodeURIComponent(text)}`;
 }
 
 /* ================= LOGIN ================= */
@@ -419,7 +431,7 @@ async function loadEnquiries(first) {
   session.loading = true;
 
   try {
-    const { data, error } = await db.rpc('yb_crm_get_enquiries_by_showroom_v2');
+    const { data, error } = await rpc('yb_crm_get_enquiries_by_showroom_v2');
     if (error) throw error;
     if (session !== state) return;          // logout aagiyiruntha ignore
 
@@ -441,7 +453,7 @@ async function loadEnquiries(first) {
 }
 
 async function setStatus(row, status) {
-  const { data, error } = await db.rpc('yb_crm_update_status', { p_id: row.key, p_status: status });
+  const { data, error } = await rpc('yb_crm_update_status', { p_id: row.key, p_status: status });
   if (error || data !== true) {
     console.error(error);
     toast('Status not saved. Ask admin to run the CRM SQL setup.');
@@ -575,7 +587,7 @@ function render() {
   });
 
   const waiting = state.rows.filter(r => r.status === 'New').length;
-  document.title = (waiting ? `(${waiting}) ` : '') + '1PLACE CRM';
+  document.title = (waiting ? `(${waiting}) ` : '') + (LINK ? state.category : '1PLACE CRM');
 }
 
 /* ================= DETAIL SHEET ================= */
@@ -605,14 +617,13 @@ function openSheet(id) {
     </div>
     <div class="info">${info.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
 
-    <div class="quick" style="grid-template-columns:1fr 1fr">
-      <a class="btn call" href="${esc(callLink(r))}">${direct ? 'Call customer' : 'Call 1PLACE'}</a>
+    <div class="quick" style="grid-template-columns:1fr">
       <button class="btn wa" id="quoteBtn">WhatsApp</button>
     </div>
 
     ${direct ? `<h3>Ready replies</h3><div class="wrap-chips">
       ${link('hello','👋 Introduce')}${link('price','₹ Price')}${link('visit','🏬 Invite to visit')}</div>`
-    : '<div class="note">Customer number is private. 1PLACE office will connect you.</div>'}
+    : '<div class="note">Customer number illa.</div>'}
 
     <h3>Visit coupon</h3>
     <button class="chip" id="couponBtn">🎟 Check / Claim coupon</button>
@@ -624,7 +635,7 @@ function openSheet(id) {
     </div>`;
 
   $('closeSheet').onclick = closeSheet;
-  $('quoteBtn').onclick = () => openQuote(r);
+  $('quoteBtn').onclick = () => customerNumber(r) ? openQuote(r) : toast('Customer number varala. SQL run panni refresh pannunga');
   $('couponBtn').onclick = () => showCoupon(r);
   [...$('statusButtons').children].forEach((button, i) => button.onclick = () => setStatus(r, STATUSES[i]));
   $('sheet').classList.remove('hidden');
@@ -673,7 +684,7 @@ function openQuote(r) {
     <div id="qView" class="hidden">
       <div class="bubble" id="qText"></div>
       <div class="thumbs" id="qViewThumbs"></div>
-      <a class="btn wa" id="qSend" target="_blank" rel="noopener noreferrer" style="margin-top:14px">Submit on WhatsApp</a>
+      <a class="btn wa" id="qSend" target="_blank" rel="noopener noreferrer" style="margin-top:14px">Send to customer WhatsApp</a>
       <button class="btn" id="qEdit" style="width:100%;margin-top:8px">Edit</button>
     </div>`;
 
@@ -707,7 +718,7 @@ async function uploadQuoteImage(file) {
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.8));
-  const path = crypto.randomUUID() + '.jpg';
+  const path = (LINK ? uploadKey + '/' : '') + crypto.randomUUID() + '.jpg';
   const { error } = await db.storage.from(QUOTE_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
   if (error) throw error;
   return db.storage.from(QUOTE_BUCKET).getPublicUrl(path).data.publicUrl;
@@ -744,7 +755,7 @@ async function previewQuote(r) {
 
     $('qText').textContent = text;
     $('qViewThumbs').innerHTML = session.files.map(f => `<figure><img src="${f.preview}" alt="Quotation image"></figure>`).join('');
-    $('qSend').href = `https://wa.me/${OFFICE_WA}?text=${encodeURIComponent(text)}`;
+    $('qSend').href = `https://wa.me/91${customerNumber(r)}?text=${encodeURIComponent(text)}`;
     $('qForm').classList.add('hidden');
     $('qView').classList.remove('hidden');
   } catch (error) {
@@ -768,7 +779,7 @@ const COUPON_PERCENT = 5;
 
 // Oru enquiry-ku oru code dhaan. Database-la save aagum.
 async function getCoupon(id, claim = false) {
-  const { data, error } = await db.rpc('yb_crm_coupon', { p_id: id, p_claim: claim });
+  const { data, error } = await rpc('yb_crm_coupon', { p_id: id, p_claim: claim });
   if (error || !data) throw error || new Error('Coupon not available');
   return data;
 }
@@ -822,8 +833,31 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state.category) loadEnquiries();
 });
 
+async function openLink() {
+  $('loginForm').classList.add('hidden');
+  try {
+    const { data, error } = await db.rpc('yb_link_info', { p_k: LINK });
+    if (error) throw error;
+    if (!data) { document.body.innerHTML = '<div class="empty">Indha link work aagaadhu. 1PLACE office-la pudhu link kelunga.</div>'; return; }
+    uploadKey = data.upload_key;
+    state.category = data.name;
+    $('showroomFilter').innerHTML = '<option value="ALL">All enquiries</option>';
+    await loadEnquiries(true);
+    $('title').textContent = document.title = data.name;
+    $('showroomFilter').classList.add('hidden');
+    $('logoutBtn').classList.add('hidden');
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    state.timer = setInterval(() => loadEnquiries(), REFRESH_MS);
+  } catch (error) {
+    console.error(error);
+    document.body.innerHTML = '<div class="empty">Open aagala. Internet check panni refresh pannunga.</div>';
+  }
+}
+
 // Refresh pannalum login appadiye irukkum
 (async () => {
+  if (LINK) return openLink();
   const { data } = await db.auth.getSession();
   if (!data.session) return;
   try { await verifyAndOpen(data.session.user); }
