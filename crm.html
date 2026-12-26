@@ -79,6 +79,16 @@ label{display:block;font-size:12px;font-weight:800;margin:14px 0 6px}
 .badge.new{background:var(--ink);color:#fff}
 .badge.won{background:#e3f5ed;color:var(--ok)}
 .quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:11px}
+  /* Respond button - right aligned */
+.lead .quick {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 11px;
+}
+
+.lead .quick .respond {
+  width: 150px;
+}
 .btn{display:block;text-align:center;padding:12px 6px;border-radius:12px;font-size:12px;font-weight:900;background:#efedf8}
 .btn.call{background:var(--brand);color:#fff}
 .btn.wa{background:var(--ok);color:#fff}
@@ -524,8 +534,6 @@ function render() {
         <div class="meta ${isLate(r) ? 'late' : ''}">${isLate(r) ? '⏰ Waiting · ' : ''}${ago(r)}</div>
       </button>
       <div class="quick">
-        <a class="btn call" href="${esc(callLink(r))}">${customerNumber(r) ? 'Call' : 'Call 1PLACE'}</a>
-        <a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         <button class="btn respond">Respond</button>
       </div>
     </article>`).join('') : '<div class="empty">No enquiries here.</div>';
