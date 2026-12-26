@@ -1376,17 +1376,77 @@ async function loadEnquiries(){
 
  $("enquiryList").innerHTML = enquiries.map(x => `
   <div class="item">
-   <div class="iteminfo">
-    <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
-    <small>${esc(showrooms.find(s => s.id === x.showroom_id)?.name || "Showroom")}</small>
-    <small>Phone: ${esc(x.customer_phone)}</small>
-    <small>Address: ${esc(x.customer_address)}</small>
-    <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
-   </div>
+
+    <div class="iteminfo">
+      <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
+
+      <small>${esc(showrooms.find(s => s.id === x.showroom_id)?.name || "Showroom")}</small>
+
+      <small>Phone: ${esc(x.customer_phone)}</small>
+
+      <small>Address: ${esc(x.customer_address)}</small>
+
+      <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
+    </div>
+
+    <button
+      class="btn light"
+      onclick="deleteEnquiry('${x.id}')">
+      Delete
+    </button>
+
   </div>
- `).join("") || "<p class='hint'>No enquiries yet.</p>";
+`).join("") || "<p class='hint'>No enquiries yet.</p>";
 }
 
+  // =====================================
+// DELETE SINGLE CUSTOMER ENQUIRY
+// =====================================
+
+async function deleteEnquiry(enquiryId) {
+
+  const enquiry = enquiries.find(
+    x => String(x.id) === String(enquiryId)
+  );
+
+  if (!enquiry) {
+    toast("Enquiry not found");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Are you sure you want to permanently delete this enquiry?\n\nCustomer: ${enquiry.customer_name}\nProduct: ${enquiry.product_name}\n\nThis action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+
+    const { data, error } = await db
+      .from("yb_enquiries")
+      .delete()
+      .eq("id", enquiryId)
+      .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      toast("Delete failed. Check admin permission.");
+      return;
+    }
+
+    toast("Enquiry permanently deleted");
+
+    await loadEnquiries();
+
+    await loadDistribution();
+
+  } catch (error) {
+
+    toast("Delete error: " + error.message);
+
+  }
+}
   // =====================================
 // ENQUIRY DISTRIBUTION
 // =====================================
