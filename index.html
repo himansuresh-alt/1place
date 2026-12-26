@@ -1071,7 +1071,7 @@ position:fixed;
 bottom:90px;
 left:50%;
 transform:translateX(-50%);
-z-index:300;
+z-index:100001;
 background:#21165d;
 color:#fff;
 padding:12px 17px;
@@ -2387,6 +2387,11 @@ body.modal-open{overflow:hidden}
     </div>
 
 
+    <div id="enqShowroom" class="hidden" style="display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:14px;background:#fbfaff">
+      <img id="enqShowroomLogo" alt="" style="width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px;flex:none">
+      <div><strong id="enqShowroomName" style="display:block;font-size:16px"></strong><small id="enqShowroomArea" style="color:var(--mut);font-weight:700"></small></div>
+    </div>
+
     <form id="enquiryForm" novalidate>
 
       <div class="step-bar"><span id="stepBar"></span></div>
@@ -2408,7 +2413,7 @@ body.modal-open{overflow:hidden}
 
       <!-- STEP 3 : CONTACT -->
       <div class="step hidden" data-step="3">
-        <div class="q"><div class="q-title">When do you plan to buy?</div><div class="chips" id="whenChips"></div></div>
+        <div class="q"><div class="q-title">When do you need it?</div><div class="chips" id="whenChips"></div></div>
         <div class="q"><div class="q-title">How can we help?</div><div class="chips" id="typeChips"></div></div>
         <div class="q"><div class="q-title">Best time to call?</div><div class="chips" id="callChips"></div></div>
         <div class="field"><label for="customerName">Name *</label>
@@ -3634,14 +3639,146 @@ const ENQUIRY_CONFIG = {
   "jewellery": Object.fromEntries(["Gold Jewellery","Silver Jewellery","Diamond Jewellery","Platinum Jewellery","Bridal Jewellery","Antique Jewellery","Traditional Jewellery","Temple Jewellery","Kundan Jewellery","Polki Jewellery","Imitation Jewellery","Artificial Jewellery","Fashion Jewellery","Kids Jewellery","Customised Jewellery","Others"].map(n => [n, { "Item":["Chain","Necklace","Bangles","Ring","Earrings","Full Set"], "Budget":BUDGET.home }]))
 };
 
+/* =====================================
+   PRODUCT WISE CORRECT QUESTIONS
+===================================== */
+const B = {
+  tyre:["Under ₹3,000","₹3,000 - 6,000","₹6,000 - 12,000","Above ₹12,000","Suggest me"],
+  low:["Under ₹1,000","₹1,000 - 5,000","₹5,000 - 15,000","Above ₹15,000","Suggest me"],
+  mobile:["Under ₹10,000","₹10,000 - 20,000","₹20,000 - 40,000","₹40,000 - 80,000","Above ₹80,000"],
+  laptop:["Under ₹30,000","₹30,000 - 50,000","₹50,000 - 80,000","Above ₹80,000"],
+  gold:["Under ₹50,000","₹50,000 - 1 Lakh","₹1 - 3 Lakh","Above ₹3 Lakh"]
+};
+const VEH = ["Bike","Scooter","Car","Auto","Van / Truck"];
+const add = (cat, items) => Object.assign(ENQUIRY_CONFIG[cat], items);
+
+add("automobile", {
+  "Scooter": { "Engine":["100-125cc","150cc+","Electric"], "Budget":BUDGET.bike },
+  "Tyres": { "Vehicle":VEH, "Position":["Front","Rear","Front & Rear","All tyres"], "Tyre Type":["Tubeless","Tube type","Not sure"], "Service Needed":["Tyre + Fitting","Alignment & Balancing","Puncture","Price only"], "Budget per tyre":B.tyre },
+  "Battery": { "Vehicle":VEH.concat("Inverter"), "Need":["New battery","Replacement","Jump start / Check"], "Old Battery Exchange":["Yes","No"] },
+  "Spare Parts": { "Vehicle":VEH, "Part Type":["Engine","Brake","Electrical","Body","Other"], "Quality":["Original","Compatible","Suggest me"] },
+  "Accessories": { "Vehicle":VEH, "Item":["Seat cover","Audio / Screen","Lights","Helmet","Other"], "Budget":B.low },
+  "Service & Repair": { "Vehicle":VEH, "Work":["General service","Repair","Denting & Painting","AC service","Breakdown"], "Pickup & Drop":["Needed","Not needed"] },
+  "Wash & Detailing": { "Vehicle":VEH, "Service":["Water wash","Foam wash","Interior cleaning","Polish","Ceramic coating"], "Place":["At shop","At my home"] },
+  "Vehicle Insurance": { "Vehicle":VEH, "Need":["Renewal","New policy","Claim help"], "Cover":["Third Party","Comprehensive","Suggest me"] }
+});
+
+["Gold Jewellery","Diamond Jewellery","Platinum Jewellery","Bridal Jewellery","Antique Jewellery","Temple Jewellery","Kundan Jewellery","Polki Jewellery"]
+  .forEach(n => ENQUIRY_CONFIG.jewellery[n].Budget = B.gold);
+["Silver Jewellery","Imitation Jewellery","Artificial Jewellery","Fashion Jewellery"]
+  .forEach(n => ENQUIRY_CONFIG.jewellery[n].Budget = B.low);
+ENQUIRY_CONFIG.jewellery["Silver Jewellery"].Item = ["Anklet","Chain","Ring","Pooja Items","Gift Articles"];
+ENQUIRY_CONFIG.jewellery["Kids Jewellery"].Item = ["Chain","Bangles","Ring","Earrings","Anklet"];
+ENQUIRY_CONFIG["electronics & technology"]["Mobile Phones"].Budget = B.mobile;
+ENQUIRY_CONFIG["electronics & technology"]["Laptops & Computers"].Budget = B.laptop;
+
+const fill = (cat, names, q) => names.forEach(n => ENQUIRY_CONFIG[cat][n] = q);
+fill("furniture", ["TV Unit","Office Furniture","Modular Furniture","Study Table","Chairs","Kitchen Cabinets"],
+  { "Order Type":["Ready made","Custom made"], "Quantity":["1","2-5","6 or more"], "Budget":BUDGET.home });
+fill("home interior", ["Bedroom Interior","Living Room Interior","Wardrobe Design","False Ceiling","TV Unit Design","Pooja Room Design","Lighting Design","Bathroom Interior","Painting & Wall Design","Space Saving Solutions","Customised Interior"],
+  { "House Status":["Ready to move","Under construction","Renovation"], "Need":["Design + Work","Design only","Estimate"], "Budget":BUDGET.home });
+fill("construction & building", ["Granite & Marble","Paints","Plywood & Laminates","Cement","Steel & TMT","Bricks & Blocks","Sand & Blue Metal","Roofing","Plumbing & Electrical","Glass & Aluminium"],
+  { "For":["New building","Renovation","Repair"], "Quantity":["Small","Medium","Bulk","Not sure"], "Need":["Material only","Material + Labour"] });
+fill("construction & building", ["Architects","Civil Engineers"],
+  { "Project":["House","Commercial","Renovation"], "Need":["Plan / Design","Approval","Estimate","Full construction"] });
+
+/* Showroom subcategory -> correct product(s) */
+add("automobile", {
+  "Electric Car": ENQUIRY_CONFIG["ev cars"]["Electric Car"],
+  "Electric Scooter": { "Budget":BUDGET.bike }, "Electric Bike": { "Budget":BUDGET.bike },
+  "Used Car": { "Fuel":FUEL, "Gear":["Manual","Automatic"], "Year":["Within 3 years","3-7 years","Any"], "Need":["Buy","Sell","Exchange"], "Budget":["Under ₹3 Lakh","₹3 - 6 Lakh","₹6 - 10 Lakh","Above ₹10 Lakh"] },
+  "Used Bike": { "Type":["Bike","Scooter"], "Year":["Within 3 years","3-7 years","Any"], "Need":["Buy","Sell","Exchange"], "Budget":["Under ₹30,000","₹30,000 - 60,000","₹60,000 - 1 Lakh","Above ₹1 Lakh"] }
+});
+
+const items = (list, extra) => Object.assign({ "Item":list }, extra || {});
+const supply = list => items(list, { "Quantity":["Small","Medium","Bulk","Not sure"], "Delivery":["Needed","I will pick up"] });
+add("construction & building", {
+  "Bathroom Fittings": items(["Taps","Shower","Wash basin","Accessories","Full set"]),
+  "Sanitaryware": items(["Toilet / WC","Wash basin","Urinal","Full set"]),
+  "Building Materials": supply(["Cement","Steel","Bricks","Sand","Multiple items"]),
+  "Construction Chemicals": supply(["Waterproofing","Tile adhesive","Admixture","Crack filler","Other"]),
+  "Electrical Materials": supply(["Wires","Switches","Lights","Fans","DB / MCB"]),
+  "Plumbing Materials": supply(["Pipes","Fittings","Tank","Motor / Pump","Other"]),
+  "Hardware": supply(["Tools","Locks & Handles","Fasteners","Other"]),
+  "Construction Equipment": { "Item":["Mixer","Scaffolding","Vibrator","Excavator / JCB","Other"], "Need":["Rent","Buy","Service"] },
+  "Doors & Windows": { "Item":["Main door","Inside doors","Windows","Full house"], "Material":["Wood","UPVC","Aluminium","Steel"] },
+  "Roofing & Ceiling": { "Work":["Sheet roofing","False ceiling","Terrace shed","Repair"], "Area":["Under 500 sq.ft","500-1500 sq.ft","Above 1500 sq.ft"] }
+});
+
+add("electronics & technology", {
+  "TV": ENQUIRY_CONFIG["home appliances"]["TV"],
+  "Projector": { "Use":["Home","Office","School"], "Budget":B.laptop },
+  "Tablets": { "Use":["Study","Office","Kids","Drawing"], "Budget":B.mobile },
+  "Mobile Accessories": { "Item":["Charger","Earphones","Case / Guard","Power bank","Other"], "Budget":B.low },
+  "Home Theatre": { "Type":["Soundbar","5.1 System","Full setup"], "Budget":B.laptop },
+  "Office Automation": { "Item":["Billing / POS","Biometric","Projector","Copier","Other"], "Quantity":["1","2-5","6 or more"] },
+  "Server Solutions": { "Need":["New server","Upgrade","AMC / Support","Data backup"], "Users":["Under 10","10-50","Above 50"] }
+});
+ENQUIRY_CONFIG.jewellery["Traditional Jewellery"].Budget = B.gold;
+
+const norm = t => t.toLowerCase().replace(/ (showrooms|stores)$/,"").replace(/[^a-z]+/g,"");
+const SUB_MAP = {};
+const map = (sub, ...p) => SUB_MAP[norm(sub)] = p;
+
+map("Bikes","Bike","Scooter"); map("Cars","Car"); map("Car & Bike Services","Service & Repair","Wash & Detailing");
+map("Car Accessories","Accessories"); map("Commercial Vehicles","Commercial Vehicle");
+map("Electric Bikes & Scooters","Electric Scooter","Electric Bike"); map("Electric Cars","Electric Car");
+map("Tyres & Batteries","Tyres","Battery"); map("Used Bikes","Used Bike"); map("Used Cars","Used Car");
+
+map("Architects & Structural Consultants","Architects"); map("Bathroom Fittings","Bathroom Fittings");
+map("Bricks & Blocks Suppliers","Bricks & Blocks"); map("Builders & Construction Companies","Construction");
+map("Building Contractors","Construction"); map("Building Materials Suppliers","Building Materials");
+map("Cement Dealers","Cement"); map("Civil Engineers","Civil Engineers"); map("Construction Chemicals","Construction Chemicals");
+map("Construction Equipment & Machinery","Construction Equipment"); map("Doors & Windows","Doors & Windows");
+map("Electrical Materials","Electrical Materials"); map("Glass & Aluminium Works","Glass & Aluminium");
+map("Granite & Marble","Granite & Marble"); map("Hardware","Hardware"); map("Paint","Paints");
+map("Plumbing Materials","Plumbing Materials"); map("Plywood & Laminates","Plywood & Laminates");
+map("Roofing & Ceiling Solutions","Roofing & Ceiling"); map("Roofing Materials","Roofing");
+map("Sand & Blue Metal Suppliers","Sand & Blue Metal"); map("Sanitaryware","Sanitaryware");
+map("Steel & TMT Dealers","Steel & TMT"); map("Tiles","Tiles");
+
+map("Audio & Speakers","Audio & Speakers"); map("Camera & Photography","Cameras & Photography");
+map("CCTV & Security Systems","CCTV & Security Systems"); map("Computer Accessories","Computer Accessories");
+map("Desktop & Computer","Laptops & Computers"); map("Electronic Components","Electronics Components");
+map("Gaming","Gaming Products"); map("Home Theatre Systems","Home Theatre"); map("IT Hardware & Components","Computer Accessories");
+map("Laptop","Laptops & Computers"); map("Mobile Accessories","Mobile Accessories"); map("Mobile Phone","Mobile Phones");
+map("Multi-brand Electronics","TV","Mobile Phones","Laptops & Computers","Audio & Speakers");
+map("Networking & Wi-Fi Products","Networking & Wi-Fi"); map("Office Automation Products","Office Automation");
+map("Printers & Scanners","Printers & Scanners"); map("Server & Data Centre Solutions","Server Solutions");
+map("Smart Home Devices","Home Automation"); map("Smart TVs & Projectors","TV","Projector"); map("Tablet","Tablets");
+
+["Antique","Artificial","Bridal","Customised","Diamond","Fashion","Gold","Imitation","Kids","Kundan","Platinum","Polki","Silver","Temple","Traditional"]
+  .forEach(n => map(n + " Jewellery", n + " Jewellery"));
+
+let forcedProducts = null;
+/* map-la illana (pudhu subcategory) adhoda peraye product */
+const matchProducts = subName => SUB_MAP[norm(subName)] || [subName];
+
+const GENERIC = { "Requirement":["Buy product","Service / Repair","Price details","Bulk order"] };
+const HINTS = {
+  "Tyres":"Vehicle model / tyre size (e.g. Activa, 90/90-12)",
+  "Battery":"Vehicle model / battery capacity",
+  "Spare Parts":"Vehicle model, year and part name",
+  "Service & Repair":"Vehicle model and problem",
+  "Car":"Preferred car model", "Bike":"Preferred bike model"
+};
+function helpTypes(product) {
+  if (["Service & Repair","Wash & Detailing","Vehicle Insurance"].includes(product)) return ["Book Service","Price Details","Call me"];
+  if (["home interior","construction & building"].includes(configKey)) return ["Get Quote","Site Visit","Call me"];
+  if (VEHICLES.includes(product)) return ["Purchase / Buying","Price Details","Test Drive"];
+  return ["Purchase / Buying","Price Details","Product Demo"];
+}
+
 const BRAND_GROUPS = [
+  [["Tyres"], ["MRF","CEAT","Apollo","JK Tyre","Bridgestone","Michelin"]],
+  [["Battery"], ["Exide","Amaron","SF Sonic","Luminous"]],
   [["TV"], ["Samsung","LG","Sony","Mi","TCL","OnePlus"]],
   [["Fridge","Washing Machine"], ["Samsung","LG","Whirlpool","Godrej","Haier","Bosch"]],
   [["AC"], ["Voltas","LG","Daikin","Blue Star","Samsung","Lloyd"]],
   [["Water Purifier"], ["Kent","Aquaguard","Pureit","AO Smith","Livpure"]],
-  [["Car"], ["Maruti Suzuki","Hyundai","Tata","Mahindra","Toyota","Kia","Honda"]],
+  [["Car","Used Car"], ["Maruti Suzuki","Hyundai","Tata","Mahindra","Toyota","Kia","Honda"]],
   [["Electric Car"], ["Tata","MG","Mahindra","Hyundai","BYD","Kia"]],
-  [["Bike"], ["Hero","Honda","TVS","Bajaj","Royal Enfield","Yamaha","Suzuki"]],
+  [["Bike","Used Bike"], ["Hero","Honda","TVS","Bajaj","Royal Enfield","Yamaha","Suzuki"]],
   [["Scooter"], ["Honda","TVS","Suzuki","Hero","Yamaha"]],
   [["Electric Scooter","Electric Bike"], ["Ola","Ather","TVS","Bajaj","Hero Vida"]],
   [["Mobile Phones"], ["Samsung","Apple","Vivo","Oppo","Realme","OnePlus","Mi"]],
@@ -3684,6 +3821,7 @@ function chips(boxId, list, selected, onPick) {
 
 function productNames() {
   const config = ENQUIRY_CONFIG[configKey];
+  if (forcedProducts) return forcedProducts;
   return config ? Object.keys(config) : ["Others"];
 }
 
@@ -3695,9 +3833,22 @@ function renderProducts() {
   });
 }
 
+/* Showroom peyar oru vehicle brand-na, brand-a thirumba kekka vendam */
+const LUXURY = ["Land Rover","MINI","Porsche","Lexus","Jaguar","BMW","Mercedes","Audi","Volvo"];
+const VEHICLE_BRANDS = LUXURY.concat(["Maruti","Hyundai","Tata","Mahindra","Toyota","Kia","Honda","Isuzu","Force","Citro","Jeep","MG","Renault","Nissan","Skoda","Volkswagen","BYD","Hero","TVS","Bajaj","Royal Enfield","Yamaha","Suzuki","KTM","Ola","Ather"]);
+const hasWord = (text, word) => new RegExp("\\b" + word, "i").test(text || "");
+function ownBrand() {
+  const name = activeShowroom?.name || "";
+  return VEHICLES.includes(form.product) && VEHICLE_BRANDS.some(b => hasWord(name, b)) ? name : "";
+}
+
 function renderDetails() {
-  const fields = { ...(ENQUIRY_CONFIG[configKey]?.[form.product] || {}) };
-  const brands = brandList(form.product);
+  const fields = { ...(ENQUIRY_CONFIG[configKey]?.[form.product] || GENERIC) };
+  $("enqModel").placeholder = HINTS[form.product] || "Model, size or anything specific";
+  const fixed = ownBrand();
+  if (fixed) form.details["Brand"] = fixed;
+  if (LUXURY.some(b => hasWord(fixed, b)) && fields.Budget) fields.Budget = ["Under ₹50 Lakh","₹50 Lakh - 1 Crore","₹1 - 2 Crore","Above ₹2 Crore"];
+  const brands = fixed ? null : brandList(form.product);
   const groups = [];
   if (VEHICLES.includes(form.product)) groups.push(["New / Used", ["New","Used"]]);
   if (brands) groups.push(["Brand", brands]);
@@ -3714,7 +3865,9 @@ function renderDetails() {
 
 function renderContactChips() {
   chips("whenChips", ["Today","This week","This month","Just price check"], form.when, v => { form.when = v; });
-  chips("typeChips", ["Purchase / Buying","Price Details","Product Demo"], form.type, v => { form.type = v; });
+  const types = helpTypes(form.product);
+  if (!types.includes(form.type)) form.type = types[0];
+  chips("typeChips", types, form.type, v => { form.type = v; });
   chips("callChips", ["Anytime","Morning","Afternoon","Evening"], form.call, v => { form.call = v; });
 }
 
@@ -3739,13 +3892,24 @@ function pickCategory(category) {
   renderProducts();
 }
 
-function showEnquiryModal(list, context, key) {
+function showEnquiryModal(list, context, key, subProducts) {
+  forcedProducts = subProducts || null;
   modalCategories = list;
   form = { categoryId: "", product: "", details: {}, when: "", type: "Purchase / Buying", call: "Anytime" };
   configKey = "";
   $("enquiryTitle").textContent = "Save Time. Find Better.";
   $("enquiryContext").textContent = context;
   $("enqModel").value = "";
+
+  const shop = activeShowroom;
+  $("enqShowroom").classList.toggle("hidden", !shop);
+  if (shop) {
+    const logo = safeUrl(shop.image_url || "");
+    $("enqShowroomLogo").classList.toggle("hidden", !shop.image_url || !logo);
+    if (shop.image_url) $("enqShowroomLogo").src = shop.image_url;
+    $("enqShowroomName").textContent = shop.name || shop.title || "Showroom";
+    $("enqShowroomArea").textContent = shop.area || "";
+  }
 
   if (list.length === 1) {
     form.categoryId = list[0].id;
@@ -3763,7 +3927,9 @@ function showEnquiryModal(list, context, key) {
     $("customerArea").value = saved.area || "";
   } catch {}
 
-  showStep(1);
+  const single = forcedProducts?.length === 1;
+  if (single) form.product = forcedProducts[0];
+  showStep(single ? 2 : 1); // product theriyum-na direct-a details
   $("enquiryModal").classList.add("open");
   document.body.classList.add("modal-open");
 }
@@ -3788,10 +3954,14 @@ function openEnquiry(showroomId) {
     main = categories.find(c => c.name.trim().toLowerCase() === "automobile") || main;
   }
 
-  // "Cars" showroom-na car questions mattum
+  // Showroom subcategory-ku yetha questions mattum
+  const mainKey = main.name.trim().toLowerCase();
+  const isSub = own.id !== main.id;
+  const subProducts = isSub ? matchProducts(own.name.trim()) : null;
   const ownKey = own.name.trim().toLowerCase();
+
   showEnquiryModal([main], "Enquiry to " + (activeShowroom.name || "showroom"),
-    ENQUIRY_CONFIG[ownKey] ? ownKey : "");
+    isSub ? mainKey : (ENQUIRY_CONFIG[ownKey] ? ownKey : ""), subProducts);
 }
 
 /* =====================================
@@ -3878,7 +4048,7 @@ async function submitEnquiry(event) {
   const pincode = $("customerPincode").value.trim();
   const area = $("customerArea").value.trim();
 
-  if (!form.when) { toast("Please select when you plan to buy"); return; }
+  if (!form.when) { toast("Please select when you need it"); return; }
   if (!name) { toast("Please enter your name"); return; }
   if (!/^[6-9]\d{9}$/.test(phone)) { toast("Please enter a valid 10 digit mobile number"); return; }
   if (!/^\d{6}$/.test(pincode)) { toast("Please enter a 6 digit pincode"); return; }
@@ -3891,6 +4061,7 @@ async function submitEnquiry(event) {
   // CRM-la product name column-la ella details-um varum
   const summary = [
     lead,
+    activeShowroom && `Showroom: ${activeShowroom.name || activeShowroom.title}`,
     form.product,
     ...Object.entries(form.details).map(([k, v]) => `${k}: ${v}`),
     model && `Note: ${model}`,
