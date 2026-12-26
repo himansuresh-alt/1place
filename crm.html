@@ -137,6 +137,43 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .login-stack{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
 .login-stack .login-card{width:100%;margin:0}
 .teaser{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+
+/* ===== PRO SKIN ===== */
+:root{--bg:#f3f2fa;--soft:#efedf8;--grad:linear-gradient(135deg,#171247,#4327b5 65%,#6a3fe0)}
+body.dark{--ink:#eeecff;--muted:#a3a0c4;--bg:#0d0c1b;--card:#17162b;--line:#2b2947;--soft:#242240;--brand:#9d86ff}
+body{transition:background .2s}
+.top{background:var(--grad);border-radius:0 0 28px 28px}
+.stat{border-radius:18px}
+.lead,.stat{transition:transform .15s}
+.lead:active,.stat:active{transform:scale(.98)}
+.lead{animation:rise .25s ease both}
+@keyframes rise{from{opacity:0;translate:0 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.dark .lead,body.dark .stat,body.dark .empty,body.dark .sheet-card,body.dark .chip,body.dark .input,body.dark .tools .input,body.dark .panel{background:var(--card);color:var(--ink)}
+body.dark .chip.on{background:var(--brand);border-color:var(--brand);color:#14123a}
+body.dark .btn:not(.wa):not(.respond),body.dark .badge:not(.HOT):not(.WARM):not(.COLD):not(.won){background:var(--soft);color:var(--ink)}
+body.dark .lead .btn.respond,body.dark .main-btn{background:#5b3fd6;color:#fff}
+body.dark .bubble{background:#173526;color:#e6fff0}
+body.dark #loginView{color:#14123a}
+body.dark #loginView .input,body.dark #loginView .chip,body.dark #loginView .login-card{background:#fff;color:#14123a}
+.proBar{display:flex;gap:7px;overflow-x:auto;padding-top:12px;scrollbar-width:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.panel h4{font-size:13px;margin-bottom:8px}
+.todo{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.todo small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.todo i{font-style:normal;font-weight:900;color:var(--brand);white-space:nowrap}
+.bar{display:grid;grid-template-columns:110px 1fr 28px;gap:8px;align-items:center;font-size:12px;margin-top:6px}
+.bar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar em{height:9px;border-radius:9px;background:var(--grad);display:block}
+.smart{margin-top:12px;border-radius:16px;padding:13px;background:var(--grad);color:#fff;font-size:13px;line-height:1.5}
+.smart b{display:block;margin-bottom:3px}
+.smart ul{margin:6px 0 0 18px}
+.steps{display:flex;gap:4px;margin-top:12px}
+.steps span{flex:1;font-size:10px;text-align:center;color:var(--muted);border-top:4px solid var(--line);padding-top:5px;font-weight:800}
+.steps span.done{border-color:var(--brand);color:var(--ink)}
+textarea.input{min-height:76px;resize:vertical}
+.tag{font-size:11px;font-weight:800;margin-top:6px;color:var(--warm)}
+body.dark .toast{background:#5b3fd6;color:#fff}
 </style>
 </head>
 
@@ -208,6 +245,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
   <main class="wrap">
     <section class="stats" id="stats"></section>
+
+    <div class="proBar">
+      <button class="chip" id="sortBtn">⚡ Smart sort</button>
+      <button class="chip" id="insightBtn">📊 Insights</button>
+      <button class="chip" id="csvBtn">⬇ Excel</button>
+      <button class="chip" id="darkBtn">🌙 Dark</button>
+    </div>
+    <section class="panel hidden" id="insights"></section>
+    <section class="panel hidden" id="focus"></section>
 
     <section class="tools">
       <input class="input" id="search" type="search" placeholder="Search name, area, product, brand…">
@@ -343,7 +389,7 @@ const area = row => [row.customer_area, row.customer_pincode].filter(Boolean).jo
 
 const detailText = row => row.details
   .filter(([k]) => !['Buy','Call'].includes(k))
-  .map(([, v]) => v).join(' · ');
+  .map(([k, v]) => `${k}: ${v}`).join(' · ');
 
 /* ================= CONTACT ================= */
 // Customer phone database-la irundhu vandhaa direct, illana 1PLACE office
@@ -582,12 +628,11 @@ function render() {
   const products = ['All', ...new Set(state.rows.map(r => r.product))];
   chipRow('productChips', products, state.product, null, p => { state.product = p; render(); });
 
-  const rank = r => r.status === 'New' ? (r.heat === 'HOT' ? 0 : 1) : 2;
   const list = base
     .filter(r => state.status === 'All' || r.status === state.status)
     .filter(r => state.heat === 'All' || (r.heat === state.heat && !['Won','Lost'].includes(r.status)))
     .filter(r => state.product === 'All' || r.product === state.product)
-    .sort((a, b) => rank(a) - rank(b) || new Date(b.created_at) - new Date(a.created_at));
+    .sort(proRank);
 
   $('count').textContent = `${list.length} enquir${list.length === 1 ? 'y' : 'ies'}`;
 
@@ -615,6 +660,8 @@ function render() {
     card.querySelector('.lead-open').onclick = () => openSheet(card.dataset.id);
     card.querySelector('.respond').onclick = () => openSheet(card.dataset.id);
   });
+
+  afterRender(list);
 
   const waiting = state.rows.filter(r => r.status === 'New').length;
   document.title = (waiting ? `(${waiting}) ` : '') + (LINK ? state.category : '1PLACE CRM');
@@ -668,6 +715,7 @@ function openSheet(id) {
   $('quoteBtn').onclick = () => customerNumber(r) ? openQuote(r) : toast('Customer number varala. SQL run panni refresh pannunga');
   $('couponBtn').onclick = () => showCoupon(r);
   [...$('statusButtons').children].forEach((button, i) => button.onclick = () => setStatus(r, STATUSES[i]));
+  afterSheet(r);
   $('sheet').classList.remove('hidden');
 }
 
@@ -840,6 +888,193 @@ ${c.claimed_at ? '✅ Claimed on ' + couponDate(c.claimed_at) : (expired ? '⌛ 
     box.textContent = 'Coupon varala. crm_coupon.sql run pannunga.';
   }
 }
+
+/* ================= PRO TOOLS ================= */
+// Notes, reminders: indha phone-la mattum save aagum (database maaraadhu)
+
+const proKey = () => 'crmPro:' + state.category;
+function proData() {
+  try { return JSON.parse(localStorage.getItem(proKey())) || {}; } catch { return {}; }
+}
+function proSave(id, patch) {
+  try {
+    const all = proData();
+    all[id] = { ...all[id], ...patch };
+    localStorage.setItem(proKey(), JSON.stringify(all));
+    return true;
+  } catch { toast('Indha phone-la save aagala'); return false; }
+}
+
+const closed = r => ['Won','Lost'].includes(r.status);
+const isDue = (r, saved) => !closed(r) && saved[r.key]?.due && saved[r.key].due <= Date.now();
+
+// 0-100: yaarai mudhalla call pannanum
+function score(r) {
+  if (closed(r)) return 0;
+  let s = { HOT:60, WARM:40, COLD:20 }[r.heat] || 30;
+  if (r.status === 'New') s += 25;
+  if (r.status === 'Follow-up') s += 10;
+  const days = minutesOld(r) / 1440;
+  s += days < 1 ? 15 : days < 3 ? 8 : days > 14 ? -15 : 0;
+  return Math.max(0, Math.min(100, Math.round(s)));
+}
+
+function nextStep(r) {
+  if (r.status === 'Won') return 'Sale mudinjadhu 🎉 Delivery confirm panni, review / referral kelunga.';
+  if (r.status === 'Lost') return 'Close aagiduchu. Pudhu offer vandhaa oru message anuppalaam.';
+  if (r.status === 'New') return r.heat === 'HOT'
+    ? 'Urgent! Ippove WhatsApp pannunga. Customer seekiram vaanga paakraaru.'
+    : r.heat === 'COLD' ? 'Price check pannraaru. Clear price + offer anuppunga.'
+    : 'Inniki-kulla reply pannunga. Price + stock sollunga.';
+  if (r.status === 'Follow-up') return 'Follow-up time. Visit date kelunga, coupon gnaabaga paduthunga.';
+  return 'Quotation anuppi irundhaa, visit date confirm pannunga.';
+}
+
+// customer kitta kekka vendiyadhu
+const ASK = [
+  [/tyre/i, ['Vehicle model & tyre size', 'Alignment / fitting venuma?']],
+  [/battery|inverter/i, ['Model / backup evlo venum?', 'Pazhaya battery exchange irukka?']],
+  [/\btv\b|television/i, ['Room distance & screen size', 'Wall mount venuma?']],
+  [/\bac\b|air con/i, ['Room size', 'Installation place ready-aa?']],
+  [/fridge|refrigerator|washing/i, ['Family size / capacity', 'Exchange irukka?']],
+  [/car|bike|scooter/i, ['Test ride eppo?', 'Loan / exchange venuma?']],
+  [/sofa|bed|furniture|wardrobe|table|chair/i, ['Size & colour', 'Delivery floor / lift irukka?']],
+  [/kitchen|interior|ceiling|paint/i, ['Site visit date', 'Approx area (sq.ft) & budget']],
+  [/cement|steel|tile|brick|sand|plumb/i, ['Quantity', 'Delivery site & date']],
+  [/laptop|mobile|computer|cctv|camera/i, ['Use enna?', 'Budget range']],
+  [/gold|silver|diamond|jewel|ring|chain|necklace/i, ['Approx weight / budget', 'Function date']]
+];
+const askFor = r => (ASK.find(([re]) => re.test(r.product)) || [0, ['Budget range', 'Eppo vaanga plan?']])[1];
+
+const proRank = (a, b) => {
+  if (state.sort === 'new') return new Date(b.created_at) - new Date(a.created_at);
+  const saved = proData();
+  return (isDue(b, saved) ? 1 : 0) - (isDue(a, saved) ? 1 : 0)
+    || score(b) - score(a) || new Date(b.created_at) - new Date(a.created_at);
+};
+
+function afterRender(list) {
+  const saved = proData();
+  $('list').querySelectorAll('.lead').forEach(card => {
+    const r = state.rows.find(x => x.key === card.dataset.id);
+    if (!r) return;
+    const tags = [];
+    if (isDue(r, saved)) tags.push('🔔 Follow-up due');
+    if (!closed(r)) tags.push(`⚡ Priority ${score(r)}`);
+    if (saved[r.key]?.note) tags.push('📝 Note irukku');
+    if (tags.length) card.querySelector('.lead-open').insertAdjacentHTML('beforeend', `<div class="tag">${tags.join(' · ')}</div>`);
+  });
+  state.visible = list;
+
+  const top = baseRows().filter(r => !closed(r))
+    .sort((a, b) => (isDue(b, saved) ? 1 : 0) - (isDue(a, saved) ? 1 : 0) || score(b) - score(a))
+    .slice(0, 3);
+  $('focus').classList.toggle('hidden', !top.length);
+  $('focus').innerHTML = '<h4>🎯 Ippo idha mudhalla paarunga</h4>' + top.map(r => `
+    <button class="todo" data-id="${esc(r.key)}">
+      <span><b>${esc(r.customer_name || 'Customer')}</b> · ${esc(r.product)}
+      <small>${isDue(r, saved) ? '🔔 Follow-up due · ' : ''}${ago(r)}</small></span><i>Open ›</i>
+    </button>`).join('');
+  $('focus').querySelectorAll('.todo').forEach(b => b.onclick = () => openSheet(b.dataset.id));
+  drawInsights();
+}
+
+function drawInsights() {
+  if ($('insights').classList.contains('hidden')) return;
+  const rows = baseRows();
+  const won = rows.filter(r => r.status === 'Won').length;
+  const done = rows.filter(closed).length;
+  const waiting = rows.filter(isLate).length;
+  const top = (title, pick) => {
+    const counts = new Map();
+    rows.forEach(r => { const k = pick(r); if (k) counts.set(k, (counts.get(k) || 0) + 1); });
+    const best = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    return `<h3>${title}</h3>` + (best.map(([k, n]) =>
+      `<div class="bar"><span>${esc(k)}</span><div><em style="width:${n / best[0][1] * 100}%"></em></div><b>${n}</b></div>`).join('') || '<div class="note">Data illa</div>');
+  };
+  $('insights').innerHTML = `<h4>📊 Insights (mela filter panna padi)</h4>
+    <div class="note">Total ${rows.length} · Won ${won} · Win rate ${done ? Math.round(won / done * 100) + '%' : '-'} · Waiting ${waiting}</div>
+    ${top('Adhigam kekkura product', r => r.product)}
+    ${top('Customer area', r => r.customer_area || r.customer_pincode)}
+    ${top('Brand demand', r => r.details.find(([k]) => k === 'Brand')?.[1])}`;
+}
+
+function afterSheet(r) {
+  const saved = proData()[r.key] || {};
+  const stage = r.status === 'Won' || r.status === 'Lost' ? 3 : STATUSES.indexOf(r.status);
+  const names = ['New', 'Contacted', 'Follow-up', r.status === 'Lost' ? 'Lost' : 'Won'];
+  const info = $('sheetBody').querySelector('.info');
+
+  info.insertAdjacentHTML('beforebegin',
+    `<div class="steps">${names.map((n, i) => `<span class="${i <= stage ? 'done' : ''}">${n}</span>`).join('')}</div>`);
+  info.insertAdjacentHTML('afterend', `
+    <div class="smart"><b>💡 Next step${closed(r) ? '' : ' · Priority ' + score(r)}</b>${esc(nextStep(r))}
+      ${closed(r) ? '' : `<ul>${askFor(r).map(q => `<li>${esc(q)}</li>`).join('')}</ul>`}</div>`);
+
+  $('sheetBody').insertAdjacentHTML('beforeend', `
+    <h3>⏰ Follow-up reminder</h3>
+    <div class="wrap-chips" id="dueBtns">
+      <button class="chip" data-h="2">2 hours</button><button class="chip" data-h="24">Tomorrow</button>
+      <button class="chip" data-h="72">3 days</button><button class="chip" data-h="0">Clear</button>
+    </div>
+    <div class="note" id="dueText"></div>
+    <h3>📝 Private note</h3>
+    <textarea class="input" id="leadNote" maxlength="500" placeholder="Eg: Budget 25k, Sunday varuvaaru">${esc(saved.note || '')}</textarea>
+    <div class="note">Note & reminder indha phone-la mattum irukkum. App open-la irukkumbodhu due list-la kaattum.</div>`);
+
+  const showDue = due => $('dueText').textContent = due
+    ? 'Reminder: ' + new Date(due).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+  showDue(saved.due);
+  $('dueBtns').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const due = Number(b.dataset.h) ? Date.now() + Number(b.dataset.h) * 3600000 : 0;
+    if (!proSave(r.key, { due })) return;
+    showDue(due);
+    render();
+  });
+  $('leadNote').oninput = e => proSave(r.key, { note: e.target.value });
+  $('leadNote').onchange = render;
+}
+
+function exportCsv() {
+  const saved = proData();
+  const cell = v => {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;       // Excel formula safety
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const rows = [['Date','Name','Product','Details','Heat','Status','Area','Showroom','Note'],
+    ...(state.visible || []).map(r => [new Date(r.created_at).toLocaleString('en-IN'), r.customer_name, r.product,
+      detailText(r), r.heat, r.status, area(r), r.showroom_name, saved[r.key]?.note])];
+  const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(cell).join(',')).join('\n')], { type:'text/csv' }));
+  const a = Object.assign(document.createElement('a'), { href:url, download:'1place-leads.csv' });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setDark(on) {
+  document.body.classList.toggle('dark', on);
+  $('darkBtn').textContent = on ? '☀️ Light' : '🌙 Dark';
+  try { localStorage.setItem('crmDark', on ? '1' : ''); } catch {}
+}
+
+$('darkBtn').onclick = () => setDark(!document.body.classList.contains('dark'));
+$('sortBtn').onclick = () => {
+  state.sort = state.sort === 'new' ? 'smart' : 'new';
+  $('sortBtn').textContent = state.sort === 'new' ? '🕒 Newest first' : '⚡ Smart sort';
+  render();
+};
+$('insightBtn').onclick = () => {
+  $('insights').classList.toggle('hidden');
+  $('insightBtn').classList.toggle('on');
+  drawInsights();
+};
+$('csvBtn').onclick = exportCsv;
+// logout panna pro view reset
+$('logoutBtn').addEventListener('click', () => {
+  $('insights').classList.add('hidden'); $('insights').innerHTML = ''; $('focus').innerHTML = '';
+  $('insightBtn').classList.remove('on'); $('sortBtn').textContent = '⚡ Smart sort';
+});
+try { setDark(localStorage.getItem('crmDark') === '1'); } catch {}
 
 /* ================= EVENTS ================= */
 
