@@ -183,6 +183,57 @@ h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
 .item.dragging{outline:2px solid var(--o);background:#fff7ef}
 #arrangeList .item,#arrangeList .actions{flex-wrap:wrap}
 </style>
+<style id="premium">
+:root{--g:#3f2bb5;--g2:#5a43d6;--o:#f2a31b;--paper:#f4f3fa;--ink:#17153b;--mut:#6b688c;--line:#e6e4f2;--shadow:0 10px 30px #17153b12}
+body{font-family:Manrope,system-ui,Arial;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.brand,.stat strong{font-family:"Bricolage Grotesque",Manrope,system-ui,sans-serif}
+.stats{grid-template-columns:repeat(3,1fr)!important}
+body:has(#app:not(.hidden)) .hero{display:none}
+.hero{background:linear-gradient(140deg,#0f0d2e,#3a22a0)}
+.login-card{border-radius:26px;box-shadow:0 24px 60px #17153b24}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0f0d2e,#3a22a0);color:#fff;border-radius:20px;padding:14px 16px}
+.topbar .brand{color:#fff}.topbar .brand small{color:#cfc9ff!important}.topbar .sub{color:#cfc9ff;overflow-wrap:anywhere}
+.side{border-radius:22px;box-shadow:var(--shadow)}
+.nav button{font-size:13px;min-height:46px}
+.nav button.active{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;box-shadow:0 8px 18px #3f2bb540}
+.welcome{background:none;border:0;box-shadow:none;padding:4px 2px;margin-bottom:8px}
+.welcome h2{font-size:26px;letter-spacing:-.5px}
+.card,.cms-section{border-radius:22px;border-color:var(--line);box-shadow:var(--shadow)}
+.field label{font-size:12px}
+.field input,.field textarea,.field select,.finder{font-size:16px;background:#fbfbff;border:1.5px solid var(--line);border-radius:14px;padding:13px}
+.field input:focus,.field textarea:focus,.field select:focus,.finder:focus{box-shadow:0 0 0 4px #3f2bb51f;border-color:var(--g)}
+.finder{width:100%;margin-bottom:12px;outline:none}
+.btn{min-height:44px;font-size:13px;border-radius:14px}
+.btn.full{background:linear-gradient(135deg,var(--g),var(--g2))}
+.btn.light,.cms-label{background:#efedfc;color:var(--g)}
+.stat{background:#fff;border-radius:20px;box-shadow:var(--shadow);cursor:pointer}
+.stat strong{font-size:30px}
+.item{border-radius:16px;padding:12px;flex-wrap:wrap}
+.iteminfo{min-width:140px}.iteminfo strong{font-size:14px}.iteminfo small{font-size:12px}
+.actions button{min-height:38px;font-size:12px;padding:8px 13px;border-radius:11px}
+.upload,.help,.preview-card{background:#f8f7ff;border-color:#cfc9f0}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.quick-grid button{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px 14px;text-align:left;font-weight:800;font-size:13px;color:var(--ink)}
+.quick-grid span{display:flex;width:44px;height:44px;border-radius:14px;background:#efedfc;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px}
+.tabs,.shade{display:none}
+button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+@media(max-width:800px){
+ .layout{display:block}
+ #app{padding:8px 0 110px}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .side{position:fixed!important;left:0;right:0;top:auto!important;bottom:0;z-index:50;border-radius:26px 26px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto;transform:translateY(105%);visibility:hidden;transition:.22s}
+ .side .nav{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}
+ .side .nav button{background:#f4f3fa;text-align:left;white-space:normal}
+ .side .nav button.active{background:var(--g)}
+ body.menu-open .side{transform:none;visibility:visible}
+ body.menu-open .shade{display:block;position:fixed;inset:0;background:#0f0d2e80;z-index:45}
+ body:has(#app:not(.hidden)) .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;background:#fff;border-radius:22px;padding:6px;box-shadow:0 10px 35px #17153b33}
+ .tabs button{background:none;border-radius:16px;padding:8px 2px;font-size:10px;font-weight:800;color:var(--mut)}
+ .tabs button b{display:block;font-size:20px;margin-bottom:2px}
+ .tabs button.on{background:#efedfc;color:var(--g)}
+ .toast{bottom:100px!important}
+}
+</style>
 </head>
 
 <body>
@@ -2252,6 +2303,62 @@ showCmsSection(
  document.querySelector("#cmsFilters button")
 );
 
+</script>
+<script id="premium-ui">
+(() => {
+ const nav = name => document.querySelector(`.nav button[onclick*="'${name}'"]`);
+ const go = name => { nav(name).click(); document.body.classList.remove("menu-open"); window.scrollTo(0,0); };
+
+ // phone: bottom tab bar + "More" sheet
+ const tabs = document.createElement("nav");
+ tabs.className = "tabs";
+ tabs.innerHTML = [["dashboard","🏠","Home"],["showrooms","🏬","Showrooms"],["enquiries","✉️","Enquiries"],["arrange","↕️","Order"],["more","☰","More"]]
+  .map(([k,i,t]) => `<button type="button" data-go="${k}"><b>${i}</b>${t}</button>`).join("");
+ const shade = document.createElement("div");
+ shade.className = "shade";
+ document.body.append(shade, tabs);
+ shade.onclick = () => document.body.classList.remove("menu-open");
+ tabs.onclick = e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  b.dataset.go === "more" ? document.body.classList.toggle("menu-open") : go(b.dataset.go);
+ };
+ const mark = () => {
+  const open = document.querySelector(".panel.active")?.id.replace("Panel","");
+  const known = [...tabs.children].some(b => b.dataset.go === open);
+  [...tabs.children].forEach(b => b.classList.toggle("on", b.dataset.go === (known ? open : "more")));
+ };
+ document.querySelector(".nav").addEventListener("click", () => {
+  document.body.classList.remove("menu-open"); setTimeout(mark); });
+ mark();
+
+ // dashboard shortcuts
+ const quick = document.createElement("div");
+ quick.className = "quick-grid";
+ quick.innerHTML = [["showrooms","🏬","Add showroom"],["arrange","🔗","CRM link / Order"],["enquiries","✉️","View enquiries"],
+  ["products","📦","Add product"],["branches","📍","Add branch"],["homepage","🖼","Edit homepage"]]
+  .map(([k,i,t]) => `<button type="button" data-go="${k}"><span>${i}</span>${t}</button>`).join("");
+ quick.onclick = e => { const b = e.target.closest("button"); if(b) go(b.dataset.go); };
+ document.querySelector("#dashboardPanel .stats").after(quick);
+ [["nCategories","categories"],["nShowrooms","showrooms"],["nEnquiries","enquiries"]]
+  .forEach(([id,p]) => document.getElementById(id).closest(".stat").onclick = () => go(p));
+
+ // search box for long lists
+ ["categoryList","arrangeList","showroomList","branchList","productList","enquiryList"].forEach(id => {
+  const list = document.getElementById(id);
+  if(!list) return;
+  const box = document.createElement("input");
+  box.type = "search"; box.className = "finder"; box.placeholder = "🔍 Search…";
+  box.setAttribute("aria-label","Search list");
+  const filter = () => {
+   const q = box.value.trim().toLowerCase();
+   [...list.children].forEach(el => el.style.display = el.textContent.toLowerCase().includes(q) ? "" : "none");
+  };
+  box.oninput = filter;
+  list.before(box);
+  new MutationObserver(filter).observe(list,{childList:true});
+ });
+})();
 </script>
 </body>
 </html>
