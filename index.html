@@ -1825,6 +1825,17 @@ box-shadow:0 5px 20px #0003;
 
 }
 
+body.modal-open{overflow:hidden}
+.step-bar{height:5px;background:#eeeaf7;border-radius:9px;overflow:hidden}
+.step-bar span{display:block;height:100%;background:var(--pink);transition:width .25s}
+.q{margin:14px 0}
+.q-title{font-size:13px;font-weight:900;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fbfaff;font-size:12px;font-weight:800}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--sun)}
+.step-actions{display:flex;gap:8px;align-items:center;position:sticky;bottom:-20px;background:#fff;padding:8px 0}
+.step-actions .submit{margin:0;flex:1}
+.back-btn{padding:14px;border-radius:12px;background:#eeeaf7;font-weight:900}
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2376,140 +2387,45 @@ box-shadow:0 5px 20px #0003;
     </div>
 
 
-    <form id="enquiryForm">
+    <form id="enquiryForm" novalidate>
 
-      
-<!-- CATEGORY -->
-<div class="field">
-  <label for="enqCategory">Category *</label>
-  <select id="enqCategory" required>
-    <option value="">Select category</option>
-  </select>
-</div>
+      <div class="step-bar"><span id="stepBar"></span></div>
 
-<!-- SUBCATEGORY / PRODUCT -->
-
-<!-- SUBCATEGORY / PRODUCT -->
-<div class="field">
-    <label for="enqProduct">Subcategory / Product</label>
-    <select id="enqProduct">
-        <option value="">Select product (optional)</option>
-    </select>
-</div>
-
-
-<!-- ENQUIRY TYPE -->
-<div class="field">
-  <label for="enqType">Enquiry Type *</label>
-  <select id="enqType" required>
-    <option value="">Select enquiry type</option>
-    <option value="Purchase / Buying">Purchase / Buying</option>
-    <option value="Price Details">Price Details</option>
-    <option value="Product Demo">Product Demo</option>
-  </select>
-</div>
-
-
-
-      <!-- CUSTOMER NAME -->
-      <div class="field">
-
-        <label for="customerName">
-          Your Name *
-        </label>
-
-        <input
-          id="customerName"
-          type="text"
-          required
-          maxlength="100"
-          placeholder="Enter your name"
-        >
-
+      <!-- STEP 1 : CATEGORY + PRODUCT -->
+      <div class="step" data-step="1">
+        <div id="categoryBlock" class="q"><div class="q-title">Category</div><div class="chips" id="categoryChips"></div></div>
+        <div class="q"><div class="q-title">What do you need?</div><div class="chips" id="productChips"></div></div>
       </div>
 
-
-      <!-- CUSTOMER PHONE -->
-      <div class="field">
-
-        <label for="customerPhone">
-          Phone Number *
-        </label>
-
-        <input
-          id="customerPhone"
-          type="tel"
-          inputmode="tel"
-          required
-          maxlength="16"
-          placeholder="Enter phone number"
-        >
-
+      <!-- STEP 2 : DETAILS -->
+      <div class="step hidden" data-step="2">
+        <div id="detailFields"></div>
+        <div class="field">
+          <label for="enqModel">Model / other details (optional)</label>
+          <input id="enqModel" type="text" maxlength="200" placeholder="Only if you know the model">
+        </div>
       </div>
 
-
-      <!-- ADDRESS -->
-      <div class="field">
-
-        <label for="customerAddress">
-          Address *
-        </label>
-
-        <textarea
-          id="customerAddress"
-          required
-          maxlength="400"
-          placeholder="Door no, street, landmark"
-        ></textarea>
-
+      <!-- STEP 3 : CONTACT -->
+      <div class="step hidden" data-step="3">
+        <div class="q"><div class="q-title">When do you plan to buy?</div><div class="chips" id="whenChips"></div></div>
+        <div class="q"><div class="q-title">How can we help?</div><div class="chips" id="typeChips"></div></div>
+        <div class="q"><div class="q-title">Best time to call?</div><div class="chips" id="callChips"></div></div>
+        <div class="field"><label for="customerName">Name *</label>
+          <input id="customerName" type="text" maxlength="100" autocomplete="name" placeholder="Your name"></div>
+        <div class="field"><label for="customerPhone">Mobile Number *</label>
+          <input id="customerPhone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="10 digit mobile number"></div>
+        <div class="field"><label for="customerPincode">Pincode *</label>
+          <input id="customerPincode" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6 digit pincode"></div>
+        <div class="field"><label for="customerArea">Area *</label>
+          <input id="customerArea" type="text" maxlength="100" list="areaList" placeholder="Fills automatically from pincode">
+          <datalist id="areaList"></datalist></div>
       </div>
 
-
-      <!-- AREA -->
-      <div class="field">
-
-        <label for="customerArea">
-          Area *
-        </label>
-
-        <input
-          id="customerArea"
-          type="text"
-          required
-          maxlength="100"
-          placeholder="e.g. Anna Nagar"
-        >
-
+      <div class="step-actions">
+        <button type="button" class="back-btn" id="stepBack">← Back</button>
+        <button type="submit" class="submit" id="enquirySubmit">Next →</button>
       </div>
-
-
-      <!-- PINCODE -->
-      <div class="field">
-
-        <label for="customerPincode">
-          Pincode *
-        </label>
-
-        <input
-          id="customerPincode"
-          type="text"
-          inputmode="numeric"
-          pattern="[0-9]{6}"
-          maxlength="6"
-          required
-          placeholder="6 digit pincode"
-        >
-
-      </div>
-
-
-      <button
-        class="submit"
-        id="enquirySubmit"
-        type="submit"
-      >
-        Submit Your Enquiry
-      </button>
 
     </form>
 
@@ -3654,243 +3570,229 @@ function setupClearFilter() {
    ENQUIRY MODAL OPEN
 ===================================== */
 
-function openCommonEnquiry() {
+/* =====================================
+   CATEGORY WISE ENQUIRY QUESTIONS
+   Pudhu product / option venumna inga mattum add pannunga
+===================================== */
 
-  activeShowroom = null;
+const range = (...v) => v;
+const BUDGET = {
+  small: range("Under ₹10,000","₹10,000 - 25,000","₹25,000 - 50,000","₹50,000 - 1 Lakh","Above ₹1 Lakh"),
+  home:  range("Under ₹25,000","₹25,000 - 50,000","₹50,000 - 1 Lakh","₹1 - 3 Lakh","Above ₹3 Lakh"),
+  bike:  range("Under ₹80,000","₹80,000 - 1.2 Lakh","₹1.2 - 2 Lakh","Above ₹2 Lakh"),
+  car:   range("Under ₹6 Lakh","₹6 - 10 Lakh","₹10 - 20 Lakh","Above ₹20 Lakh")
+};
+const FUEL = ["Petrol","Diesel","CNG","Electric","Hybrid"];
+const CAR = { "Body Type":["Hatchback","Sedan","SUV","MUV"], "Fuel":FUEL, "Gear":["Manual","Automatic"], "Budget":BUDGET.car };
+const BIKE = { "Engine":["100-125cc","150-200cc","250cc+","Electric"], "Budget":BUDGET.bike };
 
-  const categorySelect = $("enqCategory");
-
-  $("enquiryTitle").textContent = "Save Time. Find Better.";
-  $("enquiryContext").textContent =
-    "Tell us what you are looking for. We will help you find the right showroom.";
-
-  const mainCategoryNames = [
-    "Automobile",
-    "Home Appliances",
-    "Bikes",
-    "EV Bikes",
-    "EV Cars",
-    "Furniture",
-    "Home Interior",
-    "Electronics & Technology",
-    "Construction & Building",
-    "Jewellery"
-  ];
-
-  const mainCategories = categories.filter(category =>
-    mainCategoryNames.some(name =>
-      name.toLowerCase() === category.name.trim().toLowerCase()
-    )
-  );
-
-  categorySelect.innerHTML =
-    '<option value="">Select Category</option>' +
-    mainCategories.map(category =>
-      `<option value="${category.id}">${esc(category.name)}</option>`
-    ).join("");
-
-  $("enqProduct").innerHTML =
-    '<option value="">Select Product</option>';
-
-  $("enqType").value = "";
-
-  $("enquiryModal").classList.add("open");
-document.body.classList.add("modal-open");
-
-  const productSelect = $("enqProduct");
-
-categorySelect.addEventListener("change", function() {
-
-  const selectedCategory = categories.find(category =>
-    String(category.id) === String(this.value)
-  );
-
-  const productKey = selectedCategory?.name
-    .trim()
-    .toLowerCase();
-
-  const productList = {
-    "home appliances": [
-      "TV", "Fridge", "AC", "Washing Machine",
-      "Water Purifier", "Kitchenware", "Others"
-    ],
-    "automobile": [
-      "Car", "Bike", "Scooter", "Electric Vehicle (EV)",
-      "Commercial Vehicle", "Used Vehicles", "Others"
-    ],
-    "furniture": [
-      "Sofa", "Bed", "Wardrobe", "Dining Table",
-      "TV Unit", "Office Furniture", "Others"
-    ],
-    "home interior": [
-      "Full Home Interior", "Modular Kitchen",
-      "Bedroom Interior", "Living Room Interior",
-      "Others"
-    ],
-    "construction & building": [
-      "Construction", "Tiles", "Granite & Marble",
-      "Paints", "Cement", "Steel & TMT", "Others"
-    ],
-    "electronics & technology": [
-      "Mobile Phones", "Laptops & Computers",
-      "Computer Accessories", "Printers & Scanners",
-      "Others"
-    ],
-    "jewellery": [
-      "Gold Jewellery", "Silver Jewellery",
-      "Diamond Jewellery", "Bridal Jewellery", "Others"
-    ]
-  };
-
-  const products = productList[productKey] || [];
-
-  productSelect.innerHTML =
-    '<option value="">Select Product</option>' +
-    products.map(product =>
-      `<option value="${esc(product)}">${esc(product)}</option>`
-    ).join("");
-
-});
-}
-  
-function openEnquiry(showroomId) {
-  activeShowroom = showrooms.find(showroom =>
-  String(showroom.id) === String(showroomId)
-);
-
-if (!activeShowroom) {
-  toast("Showroom not found");
-  return;
-}
-
-  const categorySelect = $("enqCategory");
-
-  $("enquiryTitle").textContent = "Save Time. Find Better.";
-  $("enquiryContext").textContent = "Share your requirement once and explore the right options with ease.";
-
-  const mainCategoryNames = [
-  "Automobile",
-  "Home Appliances",
-  "Bikes",
-  "EV Bikes",
-  "EV Cars",
-  "Furniture",
-  "Home Interior",
-  "Electronics & Technology",
-  "Construction & Building",
-  "Jewellery"
-];
-
-const mainCategories = categories.filter(category =>
-  mainCategoryNames.some(name =>
-    name.toLowerCase() === category.name.trim().toLowerCase()
-  )
-);
-
-const showroomCategory = categories.find(category =>
-  String(category.id) === String(activeShowroom.category_id)
-);
-
-if (!showroomCategory) {
-  toast("Showroom category not found");
-  return;
-}
-
-// MAIN CATEGORY IDENTIFICATION
-const resolvedParentCategory = showroomCategory.parent_id
-    ? categories.find(category =>
-        String(category.id) === String(showroomCategory.parent_id)
-      ) || showroomCategory
-    : showroomCategory;
-
-const enquiryCategory =
-    resolvedParentCategory.name.trim().toLowerCase() === "cars"
-        ? categories.find(category =>
-            category.name.trim().toLowerCase() === "automobile"
-          ) || resolvedParentCategory
-        : resolvedParentCategory;
-
-const parentCategory = enquiryCategory;
-
-// ENQUIRY PRODUCT OPTIONS
-const enquiryProducts = {
-    "home appliances": [
-        "TV", "Fridge", "AC", "Washing Machine",
-        "Water Purifier", "Kitchenware", "Others"
-    ],
-    "automobile": [
-        "Car", "Bike", "Scooter", "Electric Vehicle (EV)",
-        "Commercial Vehicle", "Used Vehicles", "Others"
-    ],
-    "furniture": [
-        "Sofa", "Bed", "Wardrobe", "Dining Table",
-        "TV Unit", "Cot & Mattress", "Office Furniture",
-        "Modular Furniture", "Study Table", "Chairs",
-        "Kitchen Cabinets", "Others"
-    ],
-    "home interior": [
-        "Full Home Interior", "Modular Kitchen",
-        "Bedroom Interior", "Living Room Interior",
-        "Wardrobe Design", "False Ceiling", "TV Unit Design",
-        "Pooja Room Design", "Lighting Design",
-        "Bathroom Interior", "Painting & Wall Design",
-        "Space Saving Solutions", "Customised Interior", "Others"
-    ],
-    "construction & building": [
-        "Construction", "Tiles", "Granite & Marble", "Paints",
-        "Plywood & Laminates", "Cement", "Steel & TMT",
-        "Bricks & Blocks", "Sand & Blue Metal", "Roofing",
-        "Plumbing & Electrical", "Glass & Aluminium",
-        "Architects", "Civil Engineers", "Others"
-    ],
-    "electronics & technology": [
-        "Mobile Phones", "Laptops & Computers",
-        "Computer Accessories", "Printers & Scanners",
-        "CCTV & Security Systems", "Home Automation",
-        "Networking & Wi-Fi", "Smart Watches & Wearables",
-        "Audio & Speakers", "Cameras & Photography",
-        "Gaming Products", "Software & IT Services",
-        "Electronics Components", "LED Displays & Digital Signage",
-        "Others"
-    ],
-    "jewellery": [
-        "Gold Jewellery", "Silver Jewellery", "Diamond Jewellery",
-        "Platinum Jewellery", "Bridal Jewellery", "Antique Jewellery",
-        "Traditional Jewellery", "Temple Jewellery",
-        "Kundan Jewellery", "Polki Jewellery",
-        "Imitation Jewellery", "Artificial Jewellery",
-        "Fashion Jewellery", "Kids Jewellery",
-        "Customised Jewellery", "Others"
-    ]
+const ENQUIRY_CONFIG = {
+  "home appliances": {
+    "TV": { "Screen Size":["32 inch","40 inch","43 inch","50 inch","55 inch","65 inch","75 inch","Above 75 inch"], "Resolution":["HD Ready","Full HD","4K UHD","8K"], "Display":["LED","QLED","OLED","Mini LED"], "Budget":BUDGET.home },
+    "Fridge": { "Type":["Single Door","Double Door","Side by Side","French Door"], "Capacity":["Under 200 L","200-300 L","300-450 L","Above 450 L"], "Budget":BUDGET.home },
+    "AC": { "Type":["Split","Window","Portable"], "Tonnage":["0.8 Ton","1 Ton","1.5 Ton","2 Ton"], "Technology":["Inverter","Non Inverter"], "Star Rating":["3 Star","4 Star","5 Star"], "Budget":BUDGET.home },
+    "Washing Machine": { "Type":["Semi Automatic","Top Load","Front Load","Washer Dryer"], "Capacity":["6 kg","7 kg","8 kg","9 kg+"], "Budget":BUDGET.home },
+    "Water Purifier": { "Type":["RO","UV","RO + UV","Not sure"], "Budget":BUDGET.small },
+    "Kitchenware": { "Budget":BUDGET.small },
+    "Others": { "Budget":BUDGET.home }
+  },
+  "automobile": {
+    "Car": CAR, "Bike": BIKE, "Scooter": BIKE,
+    "Electric Vehicle (EV)": { "Vehicle":["Scooter","Bike","Car","Auto"] },
+    "Commercial Vehicle": { "Type":["Auto","Mini Truck","Truck","Van / Bus"], "Fuel":FUEL },
+    "Used Vehicles": { "Vehicle":["Car","Bike","Scooter","Commercial"], "Fuel":FUEL },
+    "Others": {}
+  },
+  "cars": { "Car": CAR },
+  "ev cars": { "Electric Car": { "Body Type":CAR["Body Type"], "Budget":BUDGET.car } },
+  "bikes": { "Bike": BIKE, "Scooter": BIKE },
+  "ev bikes": { "Electric Scooter": { "Budget":BUDGET.bike }, "Electric Bike": { "Budget":BUDGET.bike } },
+  "furniture": {
+    "Sofa": { "Seating":["2 Seater","3 Seater","3+1+1","L Shape","Recliner"], "Material":["Fabric","Leather","Leatherette","Wooden"], "Budget":BUDGET.home },
+    "Bed": { "Size":["Single","Double","Queen","King"], "Material":["Solid Wood","Engineered Wood","Metal"], "Storage":["With Storage","Without Storage"], "Budget":BUDGET.home },
+    "Cot & Mattress": { "Size":["Single","Double","Queen","King"], "Mattress":["Coir","Foam","Spring","Latex"], "Budget":BUDGET.home },
+    "Wardrobe": { "Doors":["2 Door","3 Door","4 Door","Sliding"], "Budget":BUDGET.home },
+    "Dining Table": { "Seating":["2 Seater","4 Seater","6 Seater","8 Seater"], "Budget":BUDGET.home },
+    "TV Unit":{}, "Office Furniture":{}, "Modular Furniture":{}, "Study Table":{}, "Chairs":{}, "Kitchen Cabinets":{}, "Others":{}
+  },
+  "home interior": {
+    "Full Home Interior": { "House Type":["1 BHK","2 BHK","3 BHK","4 BHK+","Villa"], "House Status":["Ready to move","Under construction","Renovation"], "Budget":["Under ₹3 Lakh","₹3 - 6 Lakh","₹6 - 10 Lakh","Above ₹10 Lakh"] },
+    "Modular Kitchen": { "Shape":["Straight","L Shape","U Shape","Parallel","Island"], "Budget":BUDGET.home },
+    "Bedroom Interior":{}, "Living Room Interior":{}, "Wardrobe Design":{}, "False Ceiling":{}, "TV Unit Design":{}, "Pooja Room Design":{}, "Lighting Design":{}, "Bathroom Interior":{}, "Painting & Wall Design":{}, "Space Saving Solutions":{}, "Customised Interior":{}, "Others":{}
+  },
+  "construction & building": {
+    "Construction": { "Work":["New House","Commercial Building","Extra Floor","Renovation"], "Area":["Under 1000 sq.ft","1000-2000 sq.ft","2000-4000 sq.ft","Above 4000 sq.ft"] },
+    "Tiles": { "Use":["Floor","Wall","Bathroom","Outdoor"], "Quantity":["Under 500 sq.ft","500-1500 sq.ft","Above 1500 sq.ft"] },
+    "Granite & Marble":{}, "Paints":{}, "Plywood & Laminates":{}, "Cement":{}, "Steel & TMT":{}, "Bricks & Blocks":{}, "Sand & Blue Metal":{}, "Roofing":{}, "Plumbing & Electrical":{}, "Glass & Aluminium":{}, "Architects":{}, "Civil Engineers":{}, "Others":{}
+  },
+  "electronics & technology": {
+    "Mobile Phones": { "RAM":["4 GB","6 GB","8 GB","12 GB+"], "Storage":["64 GB","128 GB","256 GB","512 GB+"], "Budget":BUDGET.small },
+    "Laptops & Computers": { "Type":["Laptop","Desktop","All in One"], "Use":["Study","Office","Gaming","Design / Editing"], "RAM":["8 GB","16 GB","32 GB+"], "Budget":BUDGET.small },
+    "CCTV & Security Systems": { "Cameras":["1-2","3-4","5-8","More than 8"], "Place":["Home","Shop","Office","Apartment"] },
+    "Computer Accessories":{}, "Printers & Scanners":{}, "Home Automation":{}, "Networking & Wi-Fi":{}, "Smart Watches & Wearables":{}, "Audio & Speakers":{}, "Cameras & Photography":{}, "Gaming Products":{}, "Software & IT Services":{}, "Electronics Components":{}, "LED Displays & Digital Signage":{}, "Others":{}
+  },
+  "jewellery": Object.fromEntries(["Gold Jewellery","Silver Jewellery","Diamond Jewellery","Platinum Jewellery","Bridal Jewellery","Antique Jewellery","Traditional Jewellery","Temple Jewellery","Kundan Jewellery","Polki Jewellery","Imitation Jewellery","Artificial Jewellery","Fashion Jewellery","Kids Jewellery","Customised Jewellery","Others"].map(n => [n, { "Item":["Chain","Necklace","Bangles","Ring","Earrings","Full Set"], "Budget":BUDGET.home }]))
 };
 
-const productSelect = $("enqProduct");
-const productList = enquiryProducts[
-    parentCategory?.name?.trim().toLowerCase()
-] || [];
+const BRAND_GROUPS = [
+  [["TV"], ["Samsung","LG","Sony","Mi","TCL","OnePlus"]],
+  [["Fridge","Washing Machine"], ["Samsung","LG","Whirlpool","Godrej","Haier","Bosch"]],
+  [["AC"], ["Voltas","LG","Daikin","Blue Star","Samsung","Lloyd"]],
+  [["Water Purifier"], ["Kent","Aquaguard","Pureit","AO Smith","Livpure"]],
+  [["Car"], ["Maruti Suzuki","Hyundai","Tata","Mahindra","Toyota","Kia","Honda"]],
+  [["Electric Car"], ["Tata","MG","Mahindra","Hyundai","BYD","Kia"]],
+  [["Bike"], ["Hero","Honda","TVS","Bajaj","Royal Enfield","Yamaha","Suzuki"]],
+  [["Scooter"], ["Honda","TVS","Suzuki","Hero","Yamaha"]],
+  [["Electric Scooter","Electric Bike"], ["Ola","Ather","TVS","Bajaj","Hero Vida"]],
+  [["Mobile Phones"], ["Samsung","Apple","Vivo","Oppo","Realme","OnePlus","Mi"]],
+  [["Laptops & Computers"], ["HP","Dell","Lenovo","Asus","Acer","Apple"]]
+];
+const VEHICLES = ["Car","Electric Car","Bike","Scooter","Electric Scooter","Electric Bike"];
 
-productSelect.innerHTML =
-    '<option value="">Select product (optional)</option>' +
-    productList.map(product =>
-        `<option value="${esc(product)}">${esc(product)}</option>`
-    ).join("");
+const MAIN_CATEGORY_NAMES = ["automobile","home appliances","bikes","ev bikes","ev cars","furniture","home interior","electronics & technology","construction & building","jewellery"];
 
+const categoryKey = (id) =>
+  categories.find(c => String(c.id) === String(id))?.name.trim().toLowerCase() || "";
 
-categorySelect.innerHTML = `
-  <option value="${esc(enquiryCategory.id)}">
-    ${esc(enquiryCategory.name)}
-  </option>
-`;
+let form = {};
+let step = 1;
+let modalCategories = [];
+let configKey = "";
 
-categorySelect.value = String(enquiryCategory.id);
+function brandList(product) {
+  const all = BRAND_GROUPS.find(([names]) => names.includes(product))?.[1];
+  if (!all) return null;
+  // showroom-ku "brands" column irundha adha mattum kaatum
+  const own = String(activeShowroom?.brands || "").split(",").map(b => b.trim()).filter(Boolean);
+  return [...(own.length ? own : all), "Other brand", "Any / Suggest me"];
+}
 
-  $("enqProduct").value = "";
-  $("enqType").value = "";
+function chips(boxId, list, selected, onPick) {
+  const box = $(boxId);
+  box.innerHTML = list.map(v =>
+    `<button type="button" class="chip ${v === selected ? "on" : ""}" aria-pressed="${v === selected}">${esc(v)}</button>`
+  ).join("");
+  box.querySelectorAll(".chip").forEach((button, i) => {
+    button.onclick = () => {
+      box.querySelectorAll(".chip").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+      button.classList.add("on");
+      button.setAttribute("aria-pressed", "true");
+      onPick(list[i]);
+    };
+  });
+}
 
+function productNames() {
+  const config = ENQUIRY_CONFIG[configKey];
+  return config ? Object.keys(config) : ["Others"];
+}
+
+function renderProducts() {
+  if (!form.categoryId) { $("productChips").innerHTML = "<small>Select a category first</small>"; return; }
+  chips("productChips", productNames(), form.product, v => {
+    if (v !== form.product) { form.product = v; form.details = {}; }
+    showStep(2);
+  });
+}
+
+function renderDetails() {
+  const fields = { ...(ENQUIRY_CONFIG[configKey]?.[form.product] || {}) };
+  const brands = brandList(form.product);
+  const groups = [];
+  if (VEHICLES.includes(form.product)) groups.push(["New / Used", ["New","Used"]]);
+  if (brands) groups.push(["Brand", brands]);
+  groups.push(...Object.entries(fields));
+  if (VEHICLES.includes(form.product)) {
+    groups.push(["Loan / EMI", ["Yes","No"]], ["Exchange", ["Yes","No"]]);
+  }
+  $("detailFields").innerHTML = groups.map(([label], i) =>
+    `<div class="q"><div class="q-title">${esc(label)}</div><div class="chips" id="detail${i}"></div></div>`
+  ).join("");
+  groups.forEach(([label, list], i) =>
+    chips("detail" + i, list, form.details[label], v => { form.details[label] = v; }));
+}
+
+function renderContactChips() {
+  chips("whenChips", ["Today","This week","This month","Just price check"], form.when, v => { form.when = v; });
+  chips("typeChips", ["Purchase / Buying","Price Details","Product Demo"], form.type, v => { form.type = v; });
+  chips("callChips", ["Anytime","Morning","Afternoon","Evening"], form.call, v => { form.call = v; });
+}
+
+function showStep(n) {
+  step = n;
+  document.querySelectorAll("#enquiryForm .step").forEach(el =>
+    el.classList.toggle("hidden", Number(el.dataset.step) !== n));
+  $("stepBar").style.width = (n * 100 / 3) + "%";
+  $("stepBack").classList.toggle("hidden", n === 1);
+  $("enquirySubmit").textContent = n === 3 ? "Submit Enquiry ✓" : "Next →";
+  if (n === 1) renderProducts();
+  if (n === 2) renderDetails();
+  if (n === 3) renderContactChips();
+  document.querySelector("#enquiryModal .modal-card").scrollTop = 0;
+}
+
+function pickCategory(category) {
+  form.categoryId = category.id;
+  form.product = "";
+  form.details = {};
+  configKey = category.name.trim().toLowerCase();
+  renderProducts();
+}
+
+function showEnquiryModal(list, context, key) {
+  modalCategories = list;
+  form = { categoryId: "", product: "", details: {}, when: "", type: "Purchase / Buying", call: "Anytime" };
+  configKey = "";
+  $("enquiryTitle").textContent = "Save Time. Find Better.";
+  $("enquiryContext").textContent = context;
+  $("enqModel").value = "";
+
+  if (list.length === 1) {
+    form.categoryId = list[0].id;
+    configKey = key || list[0].name.trim().toLowerCase();
+  }
+  $("categoryBlock").classList.toggle("hidden", list.length === 1);
+  chips("categoryChips", list.map(c => c.name), "", name =>
+    pickCategory(modalCategories.find(c => c.name === name)));
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("ybContact") || "{}");
+    $("customerName").value = saved.name || "";
+    $("customerPhone").value = saved.phone || "";
+    $("customerPincode").value = saved.pincode || "";
+    $("customerArea").value = saved.area || "";
+  } catch {}
+
+  showStep(1);
   $("enquiryModal").classList.add("open");
   document.body.classList.add("modal-open");
 }
 
+function openCommonEnquiry() {
+  activeShowroom = null;
+  showEnquiryModal(
+    categories.filter(c => MAIN_CATEGORY_NAMES.includes(c.name.trim().toLowerCase())),
+    "3 easy steps. Just tap your choices."
+  );
+}
+
+function openEnquiry(showroomId) {
+  activeShowroom = showrooms.find(s => String(s.id) === String(showroomId));
+  if (!activeShowroom) { toast("Showroom not found"); return; }
+
+  const own = categories.find(c => String(c.id) === String(activeShowroom.category_id));
+  if (!own) { toast("Showroom category not found"); return; }
+
+  let main = categories.find(c => String(c.id) === String(own.parent_id)) || own;
+  if (main.name.trim().toLowerCase() === "cars") {
+    main = categories.find(c => c.name.trim().toLowerCase() === "automobile") || main;
+  }
+
+  // "Cars" showroom-na car questions mattum
+  const ownKey = own.name.trim().toLowerCase();
+  showEnquiryModal([main], "Enquiry to " + (activeShowroom.name || "showroom"),
+    ENQUIRY_CONFIG[ownKey] ? ownKey : "");
+}
 
 /* =====================================
    ENQUIRY MODAL CLOSE
@@ -3963,115 +3865,83 @@ async function submitEnquiry(event) {
 
   event.preventDefault();
 
-  const submitButton = $("enquirySubmit");
-
-  const categoryId = $("enqCategory").value;
-  const productName = $("enqProduct").value.trim() || "General Enquiry";
-  const enquiryType = $("enqType").value;
-
-  const customerName = $("customerName").value.trim();
-  const customerPhone = $("customerPhone").value.trim();
-  const customerAddress = $("customerAddress").value.trim();
-  const customerArea = $("customerArea").value.trim();
-  const customerPincode = $("customerPincode").value.trim();
-
-  /* VALIDATION */
-
- if (!categoryId || !enquiryType) {
-    toast("Please select category and enquiry type");
-    return;
- }
-
-  if (!customerName || !customerPhone ||
-      !customerAddress || !customerArea ||
-      !customerPincode) {
-    toast("Please fill all required fields");
+  if (step === 1) {
+    if (!form.categoryId || !form.product) { toast("Please select category and product"); return; }
+    showStep(2);
     return;
   }
+  if (step === 2) { showStep(3); return; }
 
-  const category = categories.find(item =>
-    String(item.id) === String(categoryId)
-  );
+  const name = $("customerName").value.trim();
+  const phone = $("customerPhone").value
+    .replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+  const pincode = $("customerPincode").value.trim();
+  const area = $("customerArea").value.trim();
 
-  if (!category) {
-    toast("Please select a valid category");
-    return;
-  }
+  if (!form.when) { toast("Please select when you plan to buy"); return; }
+  if (!name) { toast("Please enter your name"); return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { toast("Please enter a valid 10 digit mobile number"); return; }
+  if (!/^\d{6}$/.test(pincode)) { toast("Please enter a 6 digit pincode"); return; }
+  if (!area) { toast("Please enter your area"); return; }
 
-  const phoneDigits = customerPhone.replace(/\D/g, "");
+  const lead = ["Today","This week"].includes(form.when) ? "HOT"
+    : form.when === "This month" ? "WARM" : "COLD";
+  const model = $("enqModel").value.trim();
 
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-    toast("Please enter a valid phone number");
-    return;
-  }
+  // CRM-la product name column-la ella details-um varum
+  const summary = [
+    lead,
+    form.product,
+    ...Object.entries(form.details).map(([k, v]) => `${k}: ${v}`),
+    model && `Note: ${model}`,
+    `Buy: ${form.when}`,
+    `Call: ${form.call}`
+  ].filter(Boolean).join(" | ");
 
-  if (!/^[0-9]{6}$/.test(customerPincode)) {
-    toast("Please enter a valid 6 digit pincode");
-    return;
-  }
-
-  /* DISABLE BUTTON */
-
-  submitButton.disabled = true;
-  submitButton.textContent = "Submitting...";
+  const button = $("enquirySubmit");
+  button.disabled = true;
+  button.textContent = "Submitting...";
 
   try {
 
-    /* SAVE ENQUIRY */
-
-    const enquiryData = {
-
+    const { error } = await db.from("yb_enquiries").insert([{
       showroom_id: activeShowroom ? activeShowroom.id : null,
       branch_id: null,
-      category_id: categoryId,
+      category_id: form.categoryId,
       product_id: null,
-      product_name: productName,
-      enquiry_type: enquiryType,
-
-      customer_name: customerName,
-      customer_phone: customerPhone,
-      customer_address: customerAddress,
-      customer_area: customerArea,
+      product_name: summary,
+      enquiry_type: form.type,
+      customer_name: name,
+      customer_phone: phone,
+      customer_address: area,
+      customer_area: area,
       customer_city: "Chennai",
-      customer_pincode: customerPincode
-
-    };
-
-    const { error } = await db
-      .from("yb_enquiries")
-      .insert([enquiryData]);
+      customer_pincode: pincode
+    }]);
 
     if (error) throw error;
 
-    /* SUCCESS */
+    try {
+      localStorage.setItem("ybContact", JSON.stringify({ name, phone, pincode, area }));
+    } catch {}
 
     $("enquiryForm").reset();
-
     closeEnquiry();
-
     toast("Enquiry submitted successfully!");
 
   } catch (error) {
 
     console.error("Enquiry submission error:", error);
-
-    toast(
-      error.message ||
-      "Unable to submit enquiry. Please try again."
-    );
+    toast("Unable to submit enquiry. Please try again.");
 
   } finally {
 
-    submitButton.disabled = false;
-
-    submitButton.textContent =
-      "Submit & Continue to WhatsApp";
+    button.disabled = false;
+    button.textContent = step === 3 ? "Submit Enquiry ✓" : "Next →";
 
   }
 
 }
-
-
 
 /* =====================================
    FORM EVENT
@@ -4079,14 +3949,12 @@ async function submitEnquiry(event) {
 
 function setupEnquiryForm() {
 
-  const form = $("enquiryForm");
+  const element = $("enquiryForm");
 
-  if (!form) return;
+  if (!element) return;
 
-  form.addEventListener(
-    "submit",
-    submitEnquiry
-  );
+  element.addEventListener("submit", submitEnquiry);
+  $("stepBack").addEventListener("click", () => showStep(step - 1));
 
 }
 
@@ -4117,14 +3985,29 @@ function setupPhoneInput() {
 
 function setupPincodeInput() {
 
-  const pincodeInput = $("customerPincode");
+  const input = $("customerPincode");
 
-  if (!pincodeInput) return;
+  if (!input) return;
 
-  pincodeInput.addEventListener("input", () => {
+  input.addEventListener("input", async () => {
 
-    pincodeInput.value =
-      pincodeInput.value.replace(/\D/g, "").slice(0, 6);
+    input.value = input.value.replace(/\D/g, "").slice(0, 6);
+    $("areaList").innerHTML = "";
+    $("customerArea").value = "";
+
+    if (input.value.length !== 6) return;
+
+    const pin = input.value;
+
+    try {
+      const response = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const offices = (await response.json())[0]?.PostOffice || [];
+      if (input.value !== pin || !offices.length) return;
+      $("areaList").innerHTML = offices.map(o => `<option value="${esc(o.Name)}"></option>`).join("");
+      if (!$("customerArea").value) $("customerArea").value = offices[0].Name;
+    } catch {
+      // service velai seiyalana customer-e area type pannalam
+    }
 
   });
 

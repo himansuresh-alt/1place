@@ -2,1299 +2,624 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f5f4ed">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14123a">
+<meta name="robots" content="noindex,nofollow">
 <title>1PLACE CRM</title>
 
 <style>
 :root{
---ink:#182b3a;
---muted:#73818c;
---sage:#dce9e3;
---sage2:#eef5f1;
---cream:#f5f7f5;
---line:#e4eae7;
---green:#176b52;
---shadow:0 18px 48px rgba(24,43,58,.09)
-}
-
-*{box-sizing:border-box}
-
-html{scroll-behavior:smooth}
-
-body{
-margin:0;
-background:radial-gradient(ellipse at 8% 0%,rgba(220,233,227,.72),transparent 34rem),linear-gradient(180deg,#f7f9f7,#f2f5f3);
-color:var(--ink);
-font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
-}
-
-button,input,select{font:inherit}
-button{cursor:pointer}
-
-.app{min-height:100vh}
-
-.shell{
-max-width:1240px;
-margin:auto;
-padding:28px
-}
-
-.topbar{
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:15px 18px;
-margin-bottom:28px;
-background:rgba(255,255,255,.9);
-border:1px solid var(--line);
-border-radius:20px;
-box-shadow:0 8px 28px rgba(24,43,58,.045);
-backdrop-filter:blur(14px)
-}
-
-/* YB LOGO REMOVED */
-.brand{
-display:flex;
-align-items:center;
-gap:0
-}
-
-.brand strong{
-font-size:16px;
-letter-spacing:.5px;
-color:#183244
-}
-
-.brand small{
-display:block;
-font-size:10px;
-letter-spacing:2.1px;
-color:#7b8983;
-margin-top:2px
-}
-
-.top-pill{
-background:#edf5f0;
-color:#176b52;
-border:1px solid #dcebe2;
-padding:9px 14px;
-font-weight:800;
-letter-spacing:.45px;
-font-size:12px;
-border-radius:99px
-}
-
-.login-wrap{
-min-height:calc(100vh - 150px);
-display:grid;
-place-items:center
-}
-
-.login-card{
-width:min(100%,480px);
-padding:38px;
-background:rgba(255,255,255,.97);
-border:1px solid #e6ece8;
-border-radius:28px;
-box-shadow:0 24px 70px rgba(24,43,58,.10)
-}
-
-.eyebrow{
-font-size:11px;
-letter-spacing:2.3px;
-color:#28775e;
-font-weight:800
-}
-
-.login-card h1{
-color:#183244;
-font-size:32px;
-letter-spacing:-1.2px;
-line-height:1.15;
-margin:10px 0 8px
-}
-
-.sub{
-color:#77858d;
-font-size:14px;
-line-height:1.6;
-margin:0 0 24px
-}
-
-.field{margin:16px 0}
-
-.field label{
-display:block;
-font-size:12px;
-font-weight:750;
-letter-spacing:.2px;
-margin-bottom:8px;
-color:#314653
-}
-
-.field input,
-.field select{
-width:100%;
-min-height:50px;
-border:1px solid #e0e8e3;
-border-radius:14px;
-background:#fbfcfb;
-padding:14px 15px;
-color:var(--ink);
-outline:none;
-transition:border-color .18s,box-shadow .18s
-}
-
-.field input:focus,
-.field select:focus{
-border-color:#6ca58b;
-box-shadow:0 0 0 4px rgba(108,165,139,.13)
-}
-
-.password-wrap{position:relative}
-
-.password-wrap input{padding-right:52px}
-
-.eye{
-position:absolute;
-right:8px;
-top:7px;
-border:0;
-background:transparent;
-color:var(--muted);
-padding:8px
-}
-
-.primary{
-width:100%;
-min-height:51px;
-border:0;
-border-radius:14px;
-background:linear-gradient(135deg,#1b765b,#10543f);
-color:white;
-padding:14px;
-font-weight:800;
-margin-top:8px;
-box-shadow:0 9px 20px rgba(23,107,82,.18);
-transition:transform .18s,box-shadow .18s
-}
-
-.primary:hover{
-transform:translateY(-1px);
-box-shadow:0 13px 24px rgba(23,107,82,.22)
-}
-
-.primary:disabled{
-opacity:.65;
-cursor:wait
-}
-
-.hint{
-font-size:11px;
-color:#87938d;
-text-align:center;
-margin:15px 0 0;
-line-height:1.5
-}
-
-.notice{
-display:none;
-background:#fff6e5;
-color:#80602b;
-padding:10px 12px;
-border-radius:10px;
-font-size:12px;
-margin:12px 0;
-white-space:pre-wrap
-}
-
-.login-footer{
-text-align:center;
-color:#9aa39d;
-font-size:11px;
-margin-top:24px
-}
-
-.dashboard{
-display:none;
-padding-bottom:24px
-}
-
-.dash-head{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:15px;
-margin:26px 0 24px;
-padding:27px 28px;
-border-radius:23px;
-background:linear-gradient(120deg,#18394a,#205d50);
-color:white;
-box-shadow:0 16px 34px rgba(24,57,74,.14)
-}
-
-.dash-head .eyebrow{color:#b8dfce}
-
-.dash-head h1{
-font-size:29px;
-color:white;
-letter-spacing:-.9px;
-margin:0 0 5px
-}
-
-.dash-head p{
-margin:0;
-color:rgba(255,255,255,.72);
-font-size:13px
-}
-
-.logout{
-border:1px solid rgba(255,255,255,.25);
-background:rgba(255,255,255,.12);
-color:white;
-padding:11px 16px;
-border-radius:12px;
-font-weight:700
-}
-
-.logout:hover{background:rgba(255,255,255,.2)}
-
-.stats{
-display:grid;
-grid-template-columns:repeat(4,minmax(0,1fr));
-gap:14px
-}
-
-.stat{
-position:relative;
-overflow:hidden;
-min-height:122px;
-padding:20px 21px;
-background:white;
-border:1px solid #e5ece8;
-border-radius:19px;
-box-shadow:0 8px 24px rgba(24,43,58,.035)
-}
-
-.stat:after{
-content:"";
-position:absolute;
-width:82px;
-height:82px;
-border-radius:50%;
-right:-25px;
-top:-28px;
-background:rgba(220,233,227,.55)
-}
-
-.stat span,
-.stat strong,
-.stat em{
-position:relative;
-z-index:1
-}
-
-.stat span{
-font-size:12px;
-font-weight:700;
-color:#77858d
-}
-
-.stat strong{
-display:block;
-font-size:31px;
-margin-top:9px;
-color:#183244
-}
-
-.stat em{
-font-style:normal;
-font-size:11px;
-color:#28775e;
-display:block;
-margin-top:3px;
-font-weight:700
-}
-
-.panel{
-background:white;
-border:1px solid #e4ebe7;
-border-radius:21px;
-margin-top:20px;
-overflow:hidden;
-box-shadow:0 10px 30px rgba(24,43,58,.045)
-}
-
-.panel-head{
-padding:21px 23px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:12px;
-border-bottom:1px solid var(--line);
-background:linear-gradient(180deg,#fff,#fcfdfc)
-}
-
-.panel-head h2{
-font-size:17px;
-margin:0;
-color:#203b4a
-}
-
-.panel-head small{
-color:var(--muted);
-font-size:12px
-}
-
-.filters{
-display:flex;
-gap:8px;
-overflow:auto;
-padding:15px 20px;
-border-bottom:1px solid var(--line);
-background:#fbfcfb
-}
-
-.filter{
-white-space:nowrap;
-border:1px solid #e2eae5;
-background:white;
-color:#718079;
-padding:9px 14px;
-border-radius:11px;
-font-size:12px;
-font-weight:700;
-transition:.18s
-}
-
-.filter:hover{
-border-color:#9dbdab;
-color:#176b52
-}
-
-.filter.active{
-background:#176b52;
-border-color:#176b52;
-color:white;
-box-shadow:0 5px 12px rgba(23,107,82,.14)
-}
-
-.enquiry{
-padding:19px 23px;
-border-bottom:1px solid #edf1ee;
-display:grid;
-grid-template-columns:1.3fr 1fr 1fr auto;
-gap:12px;
-align-items:center;
-transition:background .16s
-}
-
-.enquiry:hover{background:#fbfdfb}
-.enquiry:last-child{border:0}
-
-.person strong{
-display:block;
-font-size:14px;
-color:#203b4a
-}
-
-.person small,
-.detail{
-display:block;
-color:#819087;
-font-size:11px;
-margin-top:4px
-}
-
-.tag{
-display:inline-block;
-background:#edf5f0;
-color:#176b52;
-border:1px solid #dcebe2;
-padding:7px 11px;
-border-radius:99px;
-font-size:10px;
-font-weight:800
-}
-
-.status{
-display:inline-flex;
-align-items:center;
-gap:6px;
-font-size:11px;
-font-weight:800;
-color:#a47728;
-background:#fff8e9;
-padding:6px 9px;
-border-radius:99px
-}
-
-.actions{
-display:flex;
-gap:6px
-}
-
-.actions a{
-border:1px solid #dce8e1;
-background:#f8fbf9;
-color:#176b52;
-border-radius:10px;
-padding:9px 12px;
-text-decoration:none;
-font-size:11px;
-font-weight:750;
-transition:.18s
-}
-
-.actions a:hover{
-background:#176b52;
-color:white;
-border-color:#176b52
-}
-
-.bottom-nav{
-position:sticky;
-bottom:12px;
-z-index:5;
-max-width:420px;
-display:flex;
-gap:8px;
-margin:22px auto 30px;
-padding:7px;
-background:rgba(255,255,255,.93);
-border:1px solid #e2eae5;
-border-radius:17px;
-box-shadow:0 10px 30px rgba(24,43,58,.10);
-backdrop-filter:blur(12px)
-}
-
-.navbtn{
-flex:1;
-border:0;
-background:transparent;
-color:#718079;
-border-radius:12px;
-padding:13px;
-font-weight:750
-}
-
-.navbtn.active{
-background:#176b52;
-color:white;
-box-shadow:0 5px 12px rgba(23,107,82,.16)
-}
-
-.empty{
-padding:42px 24px;
-text-align:center;
-color:#819087;
-font-size:13px
-}
-
-@media(max-width:900px){
-.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-
-@media(max-width:700px){
-
-.shell{padding:13px}
-
-.topbar{
-padding:12px 13px;
-border-radius:17px;
-margin-bottom:14px
-}
-
-.login-wrap{min-height:calc(100vh - 100px)}
-
-.login-card{
-padding:27px 21px;
-border-radius:23px
-}
-
-.login-card h1{font-size:28px}
-
-.dash-head{
-padding:22px 19px;
-border-radius:19px;
-margin:18px 0
-}
-
-.dash-head h1{font-size:24px}
-
-.dash-head p{
-font-size:12px;
-max-width:230px
-}
-
-.logout{
-padding:9px 11px;
-font-size:12px;
-white-space:nowrap
-}
-
-.stats{
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:10px
-}
-
-.stat{
-min-height:105px;
-padding:15px;
-border-radius:16px
-}
-
-.stat strong{font-size:26px}
-
-.panel{border-radius:18px}
-
-.panel-head{padding:16px}
-
-.filters{
-padding:12px;
-gap:7px
-}
-
-.filter{
-padding:8px 11px;
-font-size:11px
-}
-
-.enquiry{
-grid-template-columns:minmax(0,1fr) auto;
-gap:9px;
-padding:15px 14px
-}
-
-.enquiry .meta{grid-column:1}
-
-.enquiry .actions{
-grid-column:2;
-grid-row:1/span 2;
-flex-direction:column;
-justify-content:center
-}
-
-.actions a{
-text-align:center;
-padding:8px 10px
-}
-
-.bottom-nav{
-bottom:8px;
-margin:17px auto 20px
-}
-
-}
-
-@media(max-width:380px){
-
-.top-pill{display:none}
-
-.dash-head{align-items:flex-start}
-
-.logout{
-font-size:11px;
-padding:8px
-}
-
-.enquiry{grid-template-columns:1fr}
-
-.enquiry .actions{
-grid-column:1;
-grid-row:auto;
-flex-direction:row
-}
-
-}
+--ink:#14123a;--muted:#6d6b86;--bg:#f4f3f9;--card:#fff;--line:#e6e4f0;
+--brand:#4327b5;--gold:#ffb400;--hot:#d9164f;--warm:#b86e00;--cold:#2b6cb0;--ok:#0e7a55
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{text-decoration:none;color:inherit}
+.hidden{display:none!important}
+.wrap{max-width:900px;margin:auto;padding:0 14px}
+
+/* LOGIN */
+#loginView{min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(160deg,#14123a,#35208f)}
+.login-card{width:min(420px,100%);background:#fff;border-radius:26px;padding:30px 24px;box-shadow:0 30px 70px #0005}
+.logo{font-size:27px;font-weight:900;letter-spacing:-1px}
+.logo b{color:var(--gold)}
+.login-card p{color:var(--muted);font-size:13px;margin:6px 0 18px}
+label{display:block;font-size:12px;font-weight:800;margin:14px 0 6px}
+.input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:13px;padding:12px;background:#fbfaff;outline:none}
+.input:focus{border-color:var(--brand)}
+.pass{display:flex;gap:8px}
+.pass button{padding:0 14px;border-radius:13px;background:#efedf8;font-size:12px;font-weight:800}
+.main-btn{width:100%;min-height:50px;margin-top:18px;border-radius:14px;background:var(--brand);color:#fff;font-weight:900}
+.main-btn:disabled{opacity:.6}
+.error{margin-top:12px;padding:10px;border-radius:10px;background:#fdeaf0;color:var(--hot);font-size:12px}
+
+/* HEADER */
+.top{background:linear-gradient(130deg,#14123a,#35208f);color:#fff;padding:16px 0 52px}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font-size:21px;letter-spacing:-.5px}
+.top small{font-size:11px;opacity:.75}
+.top-actions{display:flex;gap:6px}
+.top-btn{color:#fff;background:#ffffff22;border-radius:11px;padding:10px 11px;font-size:11px;font-weight:800}
+.top-btn.on{background:var(--gold);color:var(--ink)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:-38px}
+.stat{background:var(--card);border:2px solid transparent;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 8px 22px #14123a14}
+.stat strong{display:block;font-size:24px}
+.stat span{font-size:11px;font-weight:800;color:var(--muted)}
+.stat.on{border-color:var(--brand)}
+
+/* FILTERS */
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tools .input{min-height:44px;font-size:13px;background:#fff}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:9px 0 3px;scrollbar-width:none}
+.chip{flex:none;padding:9px 13px;border-radius:30px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:800}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.count{font-size:11px;font-weight:800;color:var(--muted);margin:6px 2px 8px}
+
+/* LEAD CARD */
+#list{display:grid;gap:10px;padding-bottom:30px}
+.lead{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:17px;padding:14px;box-shadow:0 5px 14px #14123a0d}
+.lead.HOT{border-left-color:var(--hot)}
+.lead.WARM{border-left-color:var(--gold)}
+.lead.COLD{border-left-color:var(--cold)}
+.lead-open{display:block;width:100%;text-align:left}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-size:16px;font-weight:900}
+.product{font-size:14px;font-weight:800;margin-top:6px;color:var(--brand)}
+.meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.late{color:var(--hot);font-weight:900}
+.badge{display:inline-block;padding:4px 9px;border-radius:30px;font-size:10px;font-weight:900;background:#efedf8}
+.badge.HOT{background:#fdeaf0;color:var(--hot)}
+.badge.WARM{background:#fff3dc;color:var(--warm)}
+.badge.COLD{background:#e7f1fb;color:var(--cold)}
+.badge.new{background:var(--ink);color:#fff}
+.badge.won{background:#e3f5ed;color:var(--ok)}
+.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:11px}
+.btn{display:block;text-align:center;padding:12px 6px;border-radius:12px;font-size:12px;font-weight:900;background:#efedf8}
+.btn.call{background:var(--brand);color:#fff}
+.btn.wa{background:var(--ok);color:#fff}
+.empty{text-align:center;padding:45px 15px;background:#fff;border-radius:17px;color:var(--muted);font-size:13px}
+
+/* DETAIL SHEET */
+.sheet{position:fixed;inset:0;z-index:30;background:#14123ab3;display:flex;align-items:flex-end;justify-content:center}
+.sheet-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:20px 18px 28px}
+.info{margin:14px 0;border:1px solid var(--line);border-radius:14px}
+.info div{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.info div:last-child{border:0}
+.info span{color:var(--muted)}
+.info b{text-align:right;overflow-wrap:anywhere}
+h3{font-size:12px;margin:16px 0 8px}
+.wrap-chips{display:flex;flex-wrap:wrap;gap:7px}
+.note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;width:max-content;max-width:92%;background:var(--ink);color:#fff;padding:13px 18px;border-radius:13px;font-size:12px;font-weight:800;text-align:center}
+@media(min-width:700px){#list{grid-template-columns:1fr 1fr}.empty{grid-column:1/-1}}
 </style>
 </head>
 
 <body>
 
-<div class="app">
-<div class="shell">
+<!-- LOGIN -->
+<main id="loginView">
+  <form class="login-card" id="loginForm">
+    <div class="logo"><b>1</b>PLACE CRM</div>
+    <p>Sign in to see and respond to your customer enquiries.</p>
 
-<header class="topbar">
+    <label for="category">Showroom category</label>
+    <select class="input" id="category">
+      <option value="">Choose your category</option>
+      <option>Home Appliances</option>
+      <option>Automobile</option>
+      <option>Furniture</option>
+      <option>Home Interior</option>
+      <option>Construction &amp; Building</option>
+      <option>Electronics &amp; Technology</option>
+      <option>Jewellery</option>
+    </select>
 
-<div class="brand">
-<div>
-<strong>1PLACE</strong>
-<small>SHOWROOM CRM</small>
-</div>
-</div>
+    <label for="password">Password</label>
+    <div class="pass">
+      <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+      <button type="button" id="showPass">Show</button>
+    </div>
 
-<div class="top-pill">PRIVATE WORKSPACE</div>
-
-</header>
-
-<!-- SHOWROOM LOGIN ONLY -->
-
-<main id="loginView" class="login-wrap">
-
-<section class="login-card">
-
-<div class="eyebrow">1PLACE • SHOWROOM TEAM</div>
-
-<h1>Welcome back.</h1>
-
-<p class="sub">
-Sign in to manage enquiries from your showroom category.
-</p>
-
-<div class="field">
-<label for="category">Select showroom category</label>
-
-<select id="category">
-<option value="">Choose your category</option>
-<option>Home Appliances</option>
-<option>Automobile</option>
-<option>Furniture</option>
-<option>Home Interior</option>
-<option>Construction &amp; Building</option>
-<option>Electronics &amp; Technology</option>
-<option>Jewellery</option>
-</select>
-</div>
-
-<div class="field">
-<label for="password">Password</label>
-
-<div class="password-wrap">
-
-<input
-id="password"
-type="password"
-placeholder="Enter your password"
-autocomplete="current-password"
->
-
-<button class="eye" id="eyeBtn" type="button">◉</button>
-
-</div>
-</div>
-
-<div id="notice" class="notice" role="alert"></div>
-
-<button class="primary" id="loginBtn" type="button">
-Continue to CRM →
-</button>
-
-<p class="hint">
-Access is restricted to authorised 1PLACE showroom teams.
-</p>
-
-<div class="login-footer">
-1PLACE CRM · Simple. Fast. Connected.
-</div>
-
-</section>
+    <button class="main-btn" id="loginBtn">Open my leads →</button>
+    <div class="error hidden" id="notice" role="alert"></div>
+  </form>
 </main>
 
-<!-- SHOWROOM DASHBOARD -->
+<!-- DASHBOARD -->
+<div id="appView" class="hidden">
 
-<main id="dashboardView" class="dashboard">
+  <header class="top">
+    <div class="wrap top-row">
+      <div>
+        <h1 id="title">Dashboard</h1>
+        <small id="sync">Loading…</small>
+      </div>
+      <div class="top-actions">
+        <button class="top-btn" id="alertBtn">🔕 Alerts</button>
+        <button class="top-btn" id="refreshBtn" aria-label="Refresh">↻</button>
+        <button class="top-btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
 
-<div class="dash-head">
+  <main class="wrap">
+    <section class="stats" id="stats"></section>
 
-<div>
-<div class="eyebrow">SHOWROOM WORKSPACE</div>
-<h1 id="welcomeTitle">Dashboard</h1>
-<p id="welcomeSub">Your enquiry overview at a glance.</p>
-</div>
+    <section class="tools">
+      <input class="input" id="search" type="search" placeholder="Search name, area, product, brand…">
+      <div class="row2">
+        <select class="input" id="showroomFilter" aria-label="Showroom"></select>
+        <select class="input" id="dateFilter" aria-label="Date">
+          <option value="all">All dates</option>
+          <option value="1">Today</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+      </div>
+      <div class="chips" id="statusChips"></div>
+      <div class="chips" id="productChips"></div>
+    </section>
 
-<button class="logout" id="logoutBtn">Log out ↗</button>
-
-</div>
-
-<section class="stats">
-
-<div class="stat">
-<span>Total Enquiries</span>
-<strong id="totalCount">0</strong>
-<em id="totalCaption">All received</em>
-</div>
-
-</section>
-
-<section class="panel" id="enquiriesPanel">
-
-<div class="panel-head">
-
-<div>
-<h2>Customer Enquiries</h2>
-<small id="listSubtitle">Filter enquiries by product</small>
-</div>
-
-<span class="tag" id="categoryTag">Category</span>
-
-</div>
-
-  
-<!-- SHOWROOM SELECTION -->
-<div id="showroomSection" style="padding:18px 20px;border-bottom:1px solid #e4eae7;">
-  <div style="font-size:12px;font-weight:800;color:#314653;margin-bottom:10px;">
-    SELECT SHOWROOM
-  </div>
-
-  <div id="showroomList" style="display:flex;gap:8px;overflow-x:auto;">
-    <div class="empty">Loading showrooms...</div>
-  </div>
-</div>
-
-
-<div class="filters" id="filters"></div>
-
-<div id="enquiryList">
-<div class="empty">Loading enquiries…</div>
-</div>
-
-</section>
-
-<nav class="bottom-nav">
-
-<button class="navbtn active" id="dashboardNav">
-▦ &nbsp; Dashboard
-</button>
-
-<button class="navbtn" id="enquiriesNav">
-☷ &nbsp; Enquiries
-</button>
-
-</nav>
-
-</main>
+    <div class="count" id="count"></div>
+    <section id="list"></section>
+  </main>
 
 </div>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-card" id="sheetBody"></div>
 </div>
+
+<div class="toast hidden" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 'use strict';
 
-const SUPABASE_URL =
-'https://sfjmpdtcxiszcfofgstb.supabase.co';
+/* ================= SETTINGS ================= */
 
-const SUPABASE_KEY =
-'sb_publishable_WVFlMOM9ld-xzlKdQUTfzQ_IoCKue2C';
+const SUPABASE_URL = 'https://sfjmpdtcxiszcfofgstb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_WVFlMOM9ld-xzlKdQUTfzQ_IoCKue2C';
+const OFFICE_PHONE = '9092035926';
+const OFFICE_WA = '919092035926';
+const REFRESH_MS = 30000;
+const LATE_MINUTES = 30;
 
-const OFFICIAL_PHONE = '9092035926';
-const OFFICIAL_WA = '919092035926';
-
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-const categoryEmails = {
-'Home Appliances':'homeappliances@yourbridge.in',
-'Automobile':'automobile@yourbridge.in',
-'Furniture':'furniture@yourbridge.in',
-'Home Interior':'homeinterior@yourbridge.in',
-'Construction & Building':'construction@yourbridge.in',
-'Electronics & Technology':'electronics@yourbridge.in',
-'Jewellery':'jewellery@yourbridge.in'
+const EMAILS = {
+  'Home Appliances':'homeappliances@yourbridge.in',
+  'Automobile':'automobile@yourbridge.in',
+  'Furniture':'furniture@yourbridge.in',
+  'Home Interior':'homeinterior@yourbridge.in',
+  'Construction & Building':'construction@yourbridge.in',
+  'Electronics & Technology':'electronics@yourbridge.in',
+  'Jewellery':'jewellery@yourbridge.in'
 };
 
-const productOptions = {
+const STATUSES = ['New','Contacted','Follow-up','Won','Lost'];
 
-'Home Appliances':[
-'All Enquiries','TV','Fridge','AC','Washing Machine',
-'Water Purifier','Kitchenware','Others','General Enquiry'
-],
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-'Automobile':[
-'All Enquiries','Car','Bike','Scooter','Electric Vehicle (EV)',
-'Commercial Vehicle','Used Vehicles','Others','General Enquiry'
-],
+/* ================= STATE ================= */
 
-'Furniture':[
-'All Enquiries','Sofa','Bed','Wardrobe','Dining Table',
-'TV Unit','Cot & Mattress','Office Furniture',
-'Modular Furniture','Study Table','Chairs',
-'Kitchen Cabinets','Others','General Enquiry'
-],
+const freshState = () => ({
+  category:'', rows:[], status:'All', product:'All', heat:'All',
+  seen:null, timer:null, openId:null, alerts:false, loading:false
+});
+let state = freshState();
+let audio = null;
 
-'Home Interior':[
-'All Enquiries','Full Home Interior','Modular Kitchen',
-'Bedroom Interior','Living Room Interior','Wardrobe Design',
-'False Ceiling','TV Unit Design','Pooja Room Design',
-'Lighting Design','Bathroom Interior','Painting & Wall Design',
-'Space Saving Solutions','Customised Interior',
-'Others','General Enquiry'
-],
-
-'Construction & Building':[
-'All Enquiries','Construction','Tiles','Granite & Marble',
-'Paints','Plywood & Laminates','Cement','Steel & TMT',
-'Bricks & Blocks','Sand & Blue Metal','Roofing',
-'Plumbing & Electrical','Glass & Aluminium','Architects',
-'Civil Engineers','Others','General Enquiry'
-],
-
-'Electronics & Technology':[
-'All Enquiries','Mobile Phones','Laptops & Computers',
-'Computer Accessories','Printers & Scanners',
-'CCTV & Security Systems','Home Automation',
-'Networking & Wi-Fi','Smart Watches & Wearables',
-'Audio & Speakers','Cameras & Photography','Gaming Products',
-'Software & IT Services','Electronics Components',
-'LED Displays & Digital Signage','Others','General Enquiry'
-],
-
-'Jewellery':[
-'All Enquiries','Gold Jewellery','Silver Jewellery',
-'Diamond Jewellery','Platinum Jewellery','Bridal Jewellery',
-'Antique Jewellery','Traditional Jewellery','Temple Jewellery',
-'Kundan Jewellery','Polki Jewellery','Imitation Jewellery',
-'Artificial Jewellery','Fashion Jewellery','Kids Jewellery',
-'Customised Jewellery','Others','General Enquiry'
-]
-
-};
-
-let currentCategory = '';
-let activeFilter = 'All Enquiries';
-let rows = [];
-  let currentCategoryId = '';
-let selectedShowroomId = 'ALL';
+/* ================= HELPERS ================= */
 
 const $ = id => document.getElementById(id);
 
-function showNotice(message) {
-$('notice').textContent = message;
-$('notice').style.display = 'block';
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').classList.remove('hidden');
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 4000);
 }
 
-function hideNotice() {
-$('notice').style.display = 'none';
+function showError(message) {
+  $('notice').textContent = message;
+  $('notice').classList.toggle('hidden', !message);
 }
 
-function escapeHTML(value) {
-return String(value ?? '').replace(/[&<>"']/g, char => ({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[char]));
+// Website format: "HOT | TV | Brand: Sony | Buy: This week"
+function parseLead(row) {
+  const parts = String(row.product_name || 'General Enquiry').split('|').map(p => p.trim()).filter(Boolean);
+  const heat = ['HOT','WARM','COLD'].includes(parts[0]) ? parts.shift() : '';
+  const product = parts.shift() || 'General Enquiry';
+  const details = parts.map(p => {
+    const i = p.indexOf(':');
+    return i > 0 ? [p.slice(0, i).trim(), p.slice(i + 1).trim()] : ['Note', p];
+  });
+  const status = STATUSES.find(s => s.toLowerCase() === String(row.enquiry_status || 'New').toLowerCase())
+    || row.enquiry_status;
+  return { ...row, key: String(row.id ?? row.enquiry_id ?? ''), heat, product, details, status };
 }
 
-function formatDate(value) {
+const minutesOld = row => Math.floor((Date.now() - new Date(row.created_at)) / 60000);
 
-if (!value) return 'Date unavailable';
-
-const date = new Date(value);
-
-if (Number.isNaN(date.getTime())) {
-return 'Date unavailable';
+function ago(row) {
+  const m = minutesOld(row);
+  if (Number.isNaN(m)) return 'Date unavailable';
+  if (m < 1) return 'Just now';
+  if (m < 60) return m + ' min ago';
+  if (m < 1440) return Math.floor(m / 60) + ' hr ago';
+  return Math.floor(m / 1440) + ' days ago';
 }
 
-return date.toLocaleString('en-IN', {
-day:'2-digit',
-month:'short',
-year:'numeric',
-hour:'2-digit',
-minute:'2-digit'
-});
+const isLate = row => row.status === 'New' && minutesOld(row) >= LATE_MINUTES;
 
+const area = row => [row.customer_area, row.customer_pincode].filter(Boolean).join(' · ') || 'Location not given';
+
+const detailText = row => row.details
+  .filter(([k]) => !['Buy','Call'].includes(k))
+  .map(([, v]) => v).join(' · ');
+
+/* ================= CONTACT ================= */
+// Customer phone database-la irundhu vandhaa direct, illana 1PLACE office
+
+const customerNumber = row => {
+  const n = String(row.customer_phone || '').replace(/\D/g, '').slice(-10);
+  return n.length === 10 ? n : '';
+};
+
+const callLink = row => 'tel:' + (customerNumber(row) ? '+91' + customerNumber(row) : OFFICE_PHONE);
+
+function waLink(row, template) {
+  const number = customerNumber(row);
+  const item = [row.product, detailText(row)].filter(Boolean).join(' · ');
+  const name = row.customer_name || 'Customer';
+  const shop = row.showroom_name || state.category + ' showroom';
+
+  const toCustomer = {
+    hello: `Hello ${name}, this is ${shop}. We received your enquiry for ${item}. When can we call you?`,
+    price: `Hello ${name}, this is ${shop}. We can share price details for ${item}. Do you have a preferred model?`,
+    visit: `Hello ${name}, this is ${shop}. You are welcome to visit us to see ${item}. Which day suits you?`
+  };
+  const text = number
+    ? toCustomer[template || 'hello']
+    : `Hello 1PLACE, please connect us with this customer.\nRef: ${row.key || '-'}\nName: ${name}\nEnquiry: ${item}\nArea: ${area(row)}\nShowroom: ${shop}`;
+
+  return `https://wa.me/${number ? '91' + number : OFFICE_WA}?text=${encodeURIComponent(text)}`;
 }
 
-// CATEGORY LOGIN
+/* ================= LOGIN ================= */
 
-async function login() {
-
-hideNotice();
-
-const category = $('category').value;
-const password = $('password').value;
-
-if (!category) {
-showNotice('Please select your showroom category.');
-return;
-}
-
-if (!password) {
-showNotice('Please enter your password.');
-return;
-}
-
-const button = $('loginBtn');
-
-button.disabled = true;
-button.textContent = 'Signing in…';
-
-try {
-
-const {data,error} = await db.auth.signInWithPassword({
-email:categoryEmails[category],
-password:password
-});
-
-if (error) throw error;
-
-const user = data.user;
-
-// Verify category account mapping
-
-const {data:access,error:accessError} = await db
-.from('yb_crm_access')
-.select('category_id,role')
-.eq('user_id',user.id)
-.maybeSingle();
-
-if (accessError) throw accessError;
-
-if (!access || access.role !== 'category') {
-throw new Error('Category access is not configured for this account.');
-}
-
-// Verify selected category
-
-const {data:cat,error:catError} = await db
-.from('yb_categories')
-.select('id,name')
-.eq('id',access.category_id)
-.maybeSingle();
-
-if (catError) throw catError;
-
-if (!cat || cat.name !== category) {
-throw new Error('Selected category does not match this account.');
-}
-
-currentCategory = category;
-  currentCategoryId = access.category_id;
-  selectedShowroomId = 'ALL';
-
-// Load only safe category enquiries
-
-await loadEnquiries();
-await loadShowrooms();
-
-showDashboard();
-
-} catch (error) {
-
-await db.auth.signOut();
-
-showNotice(
-error.message || 'Login failed. Please check your credentials.'
-);
-
-} finally {
-
-button.disabled = false;
-button.textContent = 'Continue to CRM →';
-
-}
-
-}
-
-// SAFE RPC - DOES NOT RETURN CUSTOMER PHONE OR ADDRESS
-
-
-  async function loadShowrooms() {
-
-  const { data, error } = await db
-  .rpc('yb_crm_get_showrooms');
-
+async function verifyAndOpen(user, chosen) {
+  const { data: access, error } = await db.from('yb_crm_access')
+    .select('category_id,role').eq('user_id', user.id).maybeSingle();
   if (error) throw error;
+  if (!access || access.role !== 'category') throw new Error('Access is not set up for this account.');
 
-  const showrooms = Array.isArray(data) ? data : [];
+  const { data: cat, error: catError } = await db.from('yb_categories')
+    .select('name').eq('id', access.category_id).maybeSingle();
+  if (catError) throw catError;
+  if (!cat || (chosen && cat.name !== chosen)) throw new Error('Category does not match this account.');
 
-  const list = $('showroomList');
+  state = freshState();
+  state.category = cat.name;
 
-  list.innerHTML = `
-    <button type="button"
-      class="filter active"
-      data-showroom="ALL">
-      All Showrooms
-    </button>
+  await loadShowrooms();
+  await loadEnquiries(true);
 
-    ${showrooms.map(showroom => `
-      <button type="button"
-        class="filter"
-        data-showroom="${escapeHTML(showroom.id)}">
-        ${escapeHTML(showroom.name)}
-      </button>
-    `).join('')}
+  $('title').textContent = cat.name;
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  state.timer = setInterval(() => loadEnquiries(), REFRESH_MS);
+}
 
-    <button type="button"
-      class="filter"
-      data-showroom="COMMON">
-      Common Enquiries
-    </button>
-  `;
+async function login(event) {
+  event.preventDefault();
+  showError('');
 
-  list.querySelectorAll('button').forEach(button => {
-    button.addEventListener('click', () => {
-      selectShowroom(button.dataset.showroom);
-    });
-  });
+  const category = $('category').value;
+  const password = $('password').value;
+  if (!category || !password) { showError('Select your category and enter the password.'); return; }
+
+  $('loginBtn').disabled = true;
+  $('loginBtn').textContent = 'Signing in…';
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email: EMAILS[category], password });
+    if (error) throw error;
+    await verifyAndOpen(data.user, category);
+    $('password').value = '';
+  } catch (error) {
+    await db.auth.signOut();
+    showError(error.message || 'Login failed.');
+  } finally {
+    $('loginBtn').disabled = false;
+    $('loginBtn').textContent = 'Open my leads →';
   }
-
-  function selectShowroom(showroomId) {
-
-  selectedShowroomId = showroomId;
-
-  $('showroomList').querySelectorAll('button').forEach(button => {
-    button.classList.toggle(
-      'active',
-      button.dataset.showroom === showroomId
-    );
-  });
-
-  renderList();
-  }
-  
-async function loadEnquiries() {
-
-const {data,error} = await db
-  .rpc('yb_crm_get_enquiries_by_showroom_v2');
-
-if (error) throw error;
-
-rows = Array.isArray(data) ? data : [];
-
 }
-
-// DASHBOARD
-
-function showDashboard() {
-
-$('loginView').style.display = 'none';
-$('dashboardView').style.display = 'block';
-
-$('welcomeTitle').textContent = currentCategory;
-
-$('welcomeSub').textContent =
-'Your category enquiries at a glance.';
-
-$('categoryTag').textContent = currentCategory;
-
-renderFilters();
-renderList();
-
-showPanel('dashboard');
-
-}
-
-// PRODUCT FILTERS
-
-function renderFilters() {
-
-const options =
-productOptions[currentCategory] || ['All Enquiries'];
-
-$('filters').innerHTML = options.map((option,index) => `
-<button type="button"
-class="filter ${index === 0 ? 'active' : ''}"
-data-filter="${escapeHTML(option)}">
-${escapeHTML(option)}
-</button>
-`).join('');
-
-$('filters').querySelectorAll('button').forEach(button => {
-
-button.addEventListener('click',() => {
-filterBy(button.dataset.filter,button);
-});
-
-});
-
-activeFilter = options[0];
-
-}
-
-function filterBy(value,button) {
-
-activeFilter = value;
-
-$('filters').querySelectorAll('.filter').forEach(item => {
-item.classList.remove('active');
-});
-
-button.classList.add('active');
-
-renderList();
-
-}
-
-// ENQUIRY LIST
-
-function renderList() {
-
-const filtered = rows.filter(row => {
-
-  // SHOWROOM FILTER
-  if (selectedShowroomId === 'COMMON') {
-    if (row.showroom_id !== null) return false;
-  }
-  else if (selectedShowroomId !== 'ALL') {
-    if (row.showroom_id !== selectedShowroomId) return false;
-  }
-
-  // PRODUCT FILTER
-  if (activeFilter === 'All Enquiries') {
-    return true;
-  }
-
-  return (row.product_name || 'General Enquiry') === activeFilter;
-
-});
-
-$('totalCount').textContent = filtered.length;
-
-$('totalCaption').textContent =
-selectedShowroomId === 'COMMON'
-  ? 'Common enquiries'
-  : selectedShowroomId === 'ALL'
-    ? `${currentCategory} enquiries`
-    : 'Selected showroom enquiries';
-
-if (!filtered.length) {
-
-$('enquiryList').innerHTML =
-'<div class="empty">No enquiries found in this filter.</div>';
-
-return;
-
-}
-
-$('enquiryList').innerHTML = filtered.map(row => {
-
-const area = [
-row.customer_area,
-row.customer_city
-].filter(Boolean).join(', ');
-
-return `
-<article class="enquiry">
-
-<div class="person">
-<strong>${escapeHTML(row.customer_name || 'Customer')}</strong>
-<small>Enquiry received</small>
-</div>
-
-<div class="meta">
-<span class="tag">
-${escapeHTML(row.product_name || 'General Enquiry')}
-</span>
-
-${row.showroom_name ? `
-<span class="tag">
-${escapeHTML(row.showroom_name)}
-</span>
-` : `
-<span class="tag">
-Common Enquiry
-</span>
-`}
-
-<span class="detail">
-${escapeHTML(area || 'Location not provided')}
-· ${escapeHTML(row.customer_pincode || '')}
-</span>
-</div>
-
-<div class="meta">
-<span class="status">
-${escapeHTML(row.enquiry_status || 'New')}
-</span>
-
-<span class="detail">
-${escapeHTML(formatDate(row.created_at))}
-</span>
-</div>
-
-<div class="actions">
-<a href="tel:${OFFICIAL_PHONE}">Call</a>
-
-<a href="https://wa.me/${OFFICIAL_WA}"
-target="_blank" rel="noopener noreferrer">WhatsApp</a>
-</div>
-
-</article>
-`;
-
-}).join('');
-
-}
-
-// NAVIGATION
-
-function showPanel(which) {
-
-$('dashboardNav').classList.toggle(
-'active',which === 'dashboard'
-);
-
-$('enquiriesNav').classList.toggle(
-'active',which === 'enquiries'
-);
-
-$('enquiriesPanel').style.display = 'block';
-
-$('listSubtitle').textContent =
-'Filter enquiries by product';
-
-}
-
-// LOGOUT
 
 async function logout() {
-
-try {
-
-await db.auth.signOut();
-
-} finally {
-
-rows = [];
-currentCategory = '';
-
-$('dashboardView').style.display = 'none';
-$('loginView').style.display = 'grid';
-
-$('password').value = '';
-$('category').value = '';
-
-hideNotice();
-
+  clearInterval(state.timer);
+  state = freshState();
+  closeSheet();
+  $('list').innerHTML = '';
+  $('search').value = '';
+  $('dateFilter').value = 'all';
+  $('alertBtn').textContent = '🔕 Alerts';
+  $('alertBtn').classList.remove('on');
+  document.title = '1PLACE CRM';
+  $('appView').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  await db.auth.signOut();
 }
 
+/* ================= DATA ================= */
+
+async function loadShowrooms() {
+  const { data, error } = await db.rpc('yb_crm_get_showrooms');
+  if (error) throw error;
+  $('showroomFilter').innerHTML =
+    '<option value="ALL">All showrooms</option>' +
+    (data || []).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') +
+    '<option value="COMMON">Common enquiries</option>';
 }
 
-// EVENT LISTENERS
+async function loadEnquiries(first) {
+  if (state.loading) return;
+  const session = state;
+  session.loading = true;
 
-$('loginBtn').addEventListener('click',login);
+  try {
+    const { data, error } = await db.rpc('yb_crm_get_enquiries_by_showroom_v2');
+    if (error) throw error;
+    if (session !== state) return;          // logout aagiyiruntha ignore
 
-$('password').addEventListener('keydown',event => {
-if (event.key === 'Enter') login();
+    state.rows = (data || []).map(parseLead);
+    const ids = state.rows.map(r => r.key || r.created_at);
+    const fresh = state.seen ? ids.filter(id => !state.seen.has(id)).length : 0;
+    state.seen = new Set(ids);
+    if (fresh) notifyNew(fresh);
+
+    $('sync').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    render();
+  } catch (error) {
+    console.error(error);
+    if (first) throw error;
+    $('sync').textContent = '⚠ Not updated. Check internet.';
+  } finally {
+    session.loading = false;
+  }
+}
+
+async function setStatus(row, status) {
+  const { data, error } = await db.rpc('yb_crm_update_status', { p_id: row.key, p_status: status });
+  if (error || data !== true) {
+    console.error(error);
+    toast('Status not saved. Ask admin to run the CRM SQL setup.');
+    return;
+  }
+  const current = state.rows.find(r => r.key === row.key);
+  if (current) current.status = current.enquiry_status = status;
+  render();
+  if (state.openId === row.key) openSheet(row.key);
+  toast('Marked as ' + status);
+}
+
+/* ================= NEW LEAD ALERT ================= */
+
+function beep() {
+  if (!audio) return;
+  const tone = audio.createOscillator();
+  const gain = audio.createGain();
+  tone.frequency.value = 880;
+  gain.gain.value = 0.2;
+  tone.connect(gain).connect(audio.destination);
+  tone.start();
+  tone.stop(audio.currentTime + 0.4);
+}
+
+function notifyNew(count) {
+  toast(`🔔 ${count} new enquir${count === 1 ? 'y' : 'ies'}!`);
+  if (!state.alerts) return;
+  beep();
+  navigator.vibrate?.([200, 100, 200]);
+}
+
+function toggleAlerts() {
+  state.alerts = !state.alerts;
+  if (state.alerts) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) { audio = audio || new Audio(); audio.resume(); beep(); }
+  }
+  $('alertBtn').textContent = state.alerts ? '🔔 Alerts on' : '🔕 Alerts';
+  $('alertBtn').classList.toggle('on', state.alerts);
+}
+
+/* ================= RENDER ================= */
+
+// showroom + date + search
+function baseRows() {
+  const showroom = $('showroomFilter').value;
+  const days = $('dateFilter').value;
+  const query = $('search').value.trim().toLowerCase();
+  const from = new Date();
+  from.setHours(0, 0, 0, 0);
+  if (days !== 'all') from.setDate(from.getDate() - (Number(days) - 1));
+
+  return state.rows.filter(r => {
+    if (showroom === 'COMMON' && r.showroom_id != null) return false;
+    if (!['ALL','COMMON'].includes(showroom) && String(r.showroom_id) !== showroom) return false;
+    if (days !== 'all' && new Date(r.created_at) < from) return false;
+    return !query || [r.customer_name, r.customer_area, r.customer_pincode, r.showroom_name, r.product_name]
+      .join(' ').toLowerCase().includes(query);
+  });
+}
+
+function chipRow(id, values, selected, counts, onPick) {
+  const box = $(id);
+  const left = box.scrollLeft;
+  box.innerHTML = values.map(v =>
+    `<button class="chip ${v === selected ? 'on' : ''}">${esc(v)}${counts ? ' ' + counts(v) : ''}</button>`).join('');
+  [...box.children].forEach((button, i) => button.onclick = () => onPick(values[i]));
+  box.scrollLeft = left;
+}
+
+function render() {
+  const base = baseRows();
+  const count = test => base.filter(test).length;
+
+  const stats = [
+    ['New', count(r => r.status === 'New'), () => { state.status = 'New'; state.heat = 'All'; }],
+    ['Hot', count(r => r.heat === 'HOT' && !['Won','Lost'].includes(r.status)), () => { state.heat = 'HOT'; state.status = 'All'; }],
+    ['Follow-up', count(r => r.status === 'Follow-up'), () => { state.status = 'Follow-up'; state.heat = 'All'; }],
+    ['Won', count(r => r.status === 'Won'), () => { state.status = 'Won'; state.heat = 'All'; }]
+  ];
+  $('stats').innerHTML = stats.map(([label, n]) => {
+    const on = label === 'Hot' ? state.heat === 'HOT' : state.status === label;
+    return `<button class="stat ${on ? 'on' : ''}"><strong>${n}</strong><span>${label}</span></button>`;
+  }).join('');
+  [...$('stats').children].forEach((button, i) => button.onclick = () => {
+    state.product = 'All';
+    stats[i][2]();
+    render();
+  });
+
+  chipRow('statusChips', ['All', ...STATUSES], state.status,
+    s => s === 'All' ? base.length : count(r => r.status === s),
+    s => { state.status = s; state.heat = 'All'; render(); });
+
+  const products = ['All', ...new Set(state.rows.map(r => r.product))];
+  chipRow('productChips', products, state.product, null, p => { state.product = p; render(); });
+
+  const rank = r => r.status === 'New' ? (r.heat === 'HOT' ? 0 : 1) : 2;
+  const list = base
+    .filter(r => state.status === 'All' || r.status === state.status)
+    .filter(r => state.heat === 'All' || (r.heat === state.heat && !['Won','Lost'].includes(r.status)))
+    .filter(r => state.product === 'All' || r.product === state.product)
+    .sort((a, b) => rank(a) - rank(b) || new Date(b.created_at) - new Date(a.created_at));
+
+  $('count').textContent = `${list.length} enquir${list.length === 1 ? 'y' : 'ies'}`;
+
+  $('list').innerHTML = list.length ? list.map(r => `
+    <article class="lead ${r.heat}" data-id="${esc(r.key)}">
+      <button class="lead-open">
+        <div class="line">
+          <span class="name">${esc(r.customer_name || 'Customer')}</span>
+          <span>
+            ${r.heat ? `<span class="badge ${r.heat}">${r.heat}</span>` : ''}
+            <span class="badge ${r.status === 'New' ? 'new' : r.status === 'Won' ? 'won' : ''}">${esc(r.status)}</span>
+          </span>
+        </div>
+        <div class="product">${esc(r.product)}</div>
+        <div class="meta">${esc(detailText(r))}</div>
+        <div class="meta">📍 ${esc(area(r))} · ${esc(r.showroom_name || 'Common')}</div>
+        <div class="meta ${isLate(r) ? 'late' : ''}">${isLate(r) ? '⏰ Waiting · ' : ''}${ago(r)}</div>
+      </button>
+      <div class="quick">
+        <a class="btn call" href="${esc(callLink(r))}">${customerNumber(r) ? 'Call' : 'Call 1PLACE'}</a>
+        <a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <button class="btn respond">Respond</button>
+      </div>
+    </article>`).join('') : '<div class="empty">No enquiries here.</div>';
+
+  $('list').querySelectorAll('.lead').forEach(card => {
+    card.querySelector('.lead-open').onclick = () => openSheet(card.dataset.id);
+    card.querySelector('.respond').onclick = () => openSheet(card.dataset.id);
+  });
+
+  const waiting = state.rows.filter(r => r.status === 'New').length;
+  document.title = (waiting ? `(${waiting}) ` : '') + '1PLACE CRM';
+}
+
+/* ================= DETAIL SHEET ================= */
+
+function openSheet(id) {
+  const r = state.rows.find(row => row.key === id);
+  if (!r) return;
+  state.openId = id;
+
+  const info = [
+    ['Product', r.product],
+    ...r.details,
+    ['Enquiry type', r.enquiry_type],
+    ['Area', area(r)],
+    ['Showroom', r.showroom_name || 'Common enquiry'],
+    ['Received', new Date(r.created_at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })]
+  ].filter(([, v]) => v);
+
+  const direct = customerNumber(r);
+  const link = (template, label) =>
+    `<a class="chip" href="${esc(waLink(r, template))}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+
+  $('sheetBody').innerHTML = `
+    <div class="line">
+      <span class="name">${esc(r.customer_name || 'Customer')}</span>
+      <button class="chip" id="closeSheet">✕ Close</button>
+    </div>
+    <div class="info">${info.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+
+    <div class="quick" style="grid-template-columns:1fr 1fr">
+      <a class="btn call" href="${esc(callLink(r))}">${direct ? 'Call customer' : 'Call 1PLACE'}</a>
+      <a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    </div>
+
+    ${direct ? `<h3>Ready replies</h3><div class="wrap-chips">
+      ${link('hello','👋 Introduce')}${link('price','₹ Price')}${link('visit','🏬 Invite to visit')}</div>`
+    : '<div class="note">Customer number is private. 1PLACE office will connect you.</div>'}
+
+    <h3>Update status</h3>
+    <div class="wrap-chips" id="statusButtons">
+      ${STATUSES.map(s => `<button class="chip ${s === r.status ? 'on' : ''}">${s}</button>`).join('')}
+    </div>`;
+
+  $('closeSheet').onclick = closeSheet;
+  [...$('statusButtons').children].forEach((button, i) => button.onclick = () => setStatus(r, STATUSES[i]));
+  $('sheet').classList.remove('hidden');
+}
+
+function closeSheet() {
+  state.openId = null;
+  $('sheet').classList.add('hidden');
+  $('sheetBody').innerHTML = '';
+}
+
+/* ================= EVENTS ================= */
+
+$('loginForm').addEventListener('submit', login);
+$('logoutBtn').addEventListener('click', logout);
+$('refreshBtn').addEventListener('click', () => loadEnquiries());
+$('alertBtn').addEventListener('click', toggleAlerts);
+$('search').addEventListener('input', render);
+$('showroomFilter').addEventListener('change', render);
+$('dateFilter').addEventListener('change', render);
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+$('showPass').addEventListener('click', () => {
+  const hidden = $('password').type === 'password';
+  $('password').type = hidden ? 'text' : 'password';
+  $('showPass').textContent = hidden ? 'Hide' : 'Show';
 });
 
-$('eyeBtn').addEventListener('click',() => {
-
-$('password').type =
-$('password').type === 'password'
-? 'text'
-: 'password';
-
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.category) loadEnquiries();
 });
 
-$('logoutBtn').addEventListener('click',logout);
-
-$('dashboardNav').addEventListener('click',() => {
-showPanel('dashboard');
-});
-
-$('enquiriesNav').addEventListener('click',() => {
-showPanel('enquiries');
-});
-
+// Refresh pannalum login appadiye irukkum
+(async () => {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return;
+  try { await verifyAndOpen(data.session.user); }
+  catch (error) { console.error(error); showError('Please sign in again.'); }
+})();
 </script>
 
 </body>
