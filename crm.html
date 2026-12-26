@@ -79,15 +79,19 @@ label{display:block;font-size:12px;font-weight:800;margin:14px 0 6px}
 .badge.new{background:var(--ink);color:#fff}
 .badge.won{background:#e3f5ed;color:var(--ok)}
 .quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:11px}
-  /* Respond button - right aligned */
+/* Respond button - right aligned */
 .lead .quick {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  width: 100%;
   margin-top: 11px;
 }
 
 .lead .quick .respond {
   width: 150px;
+  margin-left: auto;
+  flex: 0 0 150px;
 }
 .btn{display:block;text-align:center;padding:12px 6px;border-radius:12px;font-size:12px;font-weight:900;background:#efedf8}
 .btn.call{background:var(--brand);color:#fff}
@@ -108,6 +112,28 @@ h3{font-size:12px;margin:16px 0 8px}
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;width:max-content;max-width:92%;background:var(--ink);color:#fff;padding:13px 18px;border-radius:13px;font-size:12px;font-weight:800;text-align:center}
 @media(min-width:700px){#list{grid-template-columns:1fr 1fr}.empty{grid-column:1/-1}}
+
+/* PREMIUM SKIN */
+:root{--bg:#f5f4fa;--line:#e4e1f0}
+.top{background:linear-gradient(135deg,#0f0d2e,#3a22a0)}
+.stat,.lead,.sheet-card{box-shadow:0 10px 30px #14123a14}
+.lead{border-radius:20px;padding:16px}
+.name{letter-spacing:-.2px}
+.btn{padding:14px 8px;border-radius:14px}
+.btn.respond{background:var(--brand);color:#fff}
+.btn.wa{background:linear-gradient(135deg,#0e7a55,#0a5c40)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* QUOTE POPUP */
+#quote{z-index:40}
+#quote .sheet-card{max-height:94vh}
+#quote label{margin-top:11px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs figure{position:relative}
+.thumbs img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:#e4f8d8;border-radius:16px;padding:14px;font-size:13px;line-height:1.6;margin-top:14px}
 </style>
 </head>
 
@@ -185,6 +211,10 @@ h3{font-size:12px;margin:16px 0 8px}
 
 <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true">
   <div class="sheet-card" id="sheetBody"></div>
+</div>
+
+<div class="sheet hidden" id="quote" role="dialog" aria-modal="true" aria-label="Quotation">
+  <div class="sheet-card" id="quoteBody"></div>
 </div>
 
 <div class="toast hidden" id="toast" role="status"></div>
@@ -360,6 +390,7 @@ async function logout() {
   clearInterval(state.timer);
   state = freshState();
   closeSheet();
+  closeQuote();
   $('list').innerHTML = '';
   $('search').value = '';
   $('dateFilter').value = 'all';
@@ -576,7 +607,7 @@ function openSheet(id) {
 
     <div class="quick" style="grid-template-columns:1fr 1fr">
       <a class="btn call" href="${esc(callLink(r))}">${direct ? 'Call customer' : 'Call 1PLACE'}</a>
-      <a class="btn wa" href="${esc(waLink(r))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button class="btn wa" id="quoteBtn">WhatsApp</button>
     </div>
 
     ${direct ? `<h3>Ready replies</h3><div class="wrap-chips">
@@ -589,6 +620,7 @@ function openSheet(id) {
     </div>`;
 
   $('closeSheet').onclick = closeSheet;
+  $('quoteBtn').onclick = () => openQuote(r);
   [...$('statusButtons').children].forEach((button, i) => button.onclick = () => setStatus(r, STATUSES[i]));
   $('sheet').classList.remove('hidden');
 }
@@ -597,6 +629,127 @@ function closeSheet() {
   state.openId = null;
   $('sheet').classList.add('hidden');
   $('sheetBody').innerHTML = '';
+}
+
+/* ================= QUOTE POPUP ================= */
+
+const QUOTE_BUCKET = 'yb-quotes';
+let quote = null;
+
+function openQuote(r) {
+  quote = { files: [] };
+  const fields = [
+    ['Customer', r.customer_name || 'Customer'],
+    ['Product', r.product],
+    ...r.details,
+    ['Area', area(r)],
+    ['Showroom', r.showroom_name || '']
+  ];
+  const input = (label, attrs = '') =>
+    `<div><label>${esc(label)}<input class="input" data-label="${esc(label)}" ${attrs}></label></div>`;
+
+  $('quoteBody').innerHTML = `
+    <div class="line"><span class="name">Send quotation</span><button class="chip" id="qClose">✕ Close</button></div>
+    <div id="qForm">
+      <div class="note">Ref: ${esc(r.key || '-')}. Ella details-um edit pannalaam.</div>
+      <div class="qgrid">${fields.map(([k, v]) => input(k, `value="${esc(v)}"`)).join('')}
+        ${input('Model')}${input('Price (₹)', 'id="qPrice" inputmode="numeric"')}</div>
+      <label for="qStock">Stock</label>
+      <select class="input" id="qStock"><option>Available</option><option>2-3 days</option><option>Not available, alternative offered</option></select>
+      <label for="qOffer">Offers</label>
+      <div class="wrap-chips" id="qChips">${['Free delivery','EMI available','Exchange offer','Free installation']
+        .map(o => `<button class="chip" type="button">${o}</button>`).join('')}</div>
+      <input class="input" id="qOffer" placeholder="Vera offer / message" style="margin-top:8px">
+      <label for="qFiles">Images / quotation photo (max 4)</label>
+      <input class="input" id="qFiles" type="file" accept="image/*" multiple>
+      <div class="thumbs" id="qThumbs"></div>
+      <button class="main-btn" id="qPreview">Preview</button>
+    </div>
+    <div id="qView" class="hidden">
+      <div class="bubble" id="qText"></div>
+      <div class="thumbs" id="qViewThumbs"></div>
+      <a class="btn wa" id="qSend" target="_blank" rel="noopener noreferrer" style="margin-top:14px">Submit on WhatsApp</a>
+      <button class="btn" id="qEdit" style="width:100%;margin-top:8px">Edit</button>
+    </div>`;
+
+  $('qClose').onclick = closeQuote;
+  [...$('qChips').children].forEach(b => b.onclick = () => b.classList.toggle('on'));
+  $('qFiles').onchange = e => {
+    const picked = [...e.target.files].map(file => ({ file, preview: URL.createObjectURL(file), url: '' }));
+    if (quote.files.length + picked.length > 4) toast('Maximum 4 images');
+    quote.files = quote.files.concat(picked).slice(0, 4);
+    e.target.value = '';
+    drawThumbs();
+  };
+  $('qPreview').onclick = () => previewQuote(r);
+  $('qEdit').onclick = () => { $('qView').classList.add('hidden'); $('qForm').classList.remove('hidden'); };
+  $('qSend').onclick = () => toast('WhatsApp-la Send press pannunga');
+  $('quote').classList.remove('hidden');
+}
+
+function drawThumbs() {
+  $('qThumbs').innerHTML = quote.files.map(f =>
+    `<figure><img src="${f.preview}" alt="Selected image"><button type="button" aria-label="Remove">✕</button></figure>`).join('');
+  $('qThumbs').querySelectorAll('button').forEach((b, i) => b.onclick = () => { quote.files.splice(i, 1); drawThumbs(); });
+}
+
+// Image-a chinnadhaakki upload pannum
+async function uploadQuoteImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.8));
+  const path = crypto.randomUUID() + '.jpg';
+  const { error } = await db.storage.from(QUOTE_BUCKET).upload(path, blob, { contentType: 'image/jpeg' });
+  if (error) throw error;
+  return db.storage.from(QUOTE_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+async function previewQuote(r) {
+  if (!$('qPrice').value.trim()) { toast('Price type pannunga'); $('qPrice').focus(); return; }
+  const session = quote;
+  const button = $('qPreview');
+  button.disabled = true;
+  button.textContent = 'Preparing…';
+
+  try {
+    for (const f of session.files) f.url = f.url || await uploadQuoteImage(f.file);
+    if (session !== quote) return;
+
+    const lines = [...$('qForm').querySelectorAll('[data-label]')]
+      .filter(i => i.value.trim())
+      .map(i => `${i.dataset.label}: ${i.value.trim()}`);
+    const offers = [...$('qChips').querySelectorAll('.on')].map(b => b.textContent);
+    if ($('qOffer').value.trim()) offers.push($('qOffer').value.trim());
+
+    const text = [
+      '*1PLACE Quotation*', 'Ref: ' + (r.key || '-'), ...lines,
+      'Stock: ' + $('qStock').value,
+      offers.length ? 'Offers: ' + offers.join(', ') : '',
+      ...session.files.map((f, i) => `Image ${i + 1}: ${f.url}`)
+    ].filter(Boolean).join('\n');
+
+    $('qText').textContent = text;
+    $('qViewThumbs').innerHTML = session.files.map(f => `<figure><img src="${f.preview}" alt="Quotation image"></figure>`).join('');
+    $('qSend').href = `https://wa.me/${OFFICE_WA}?text=${encodeURIComponent(text)}`;
+    $('qForm').classList.add('hidden');
+    $('qView').classList.remove('hidden');
+  } catch (error) {
+    console.error(error);
+    toast('Image upload aagala. Admin-a CRM quote SQL run panna sollunga.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Preview';
+  }
+}
+
+function closeQuote() {
+  quote = null;
+  $('quote').classList.add('hidden');
+  $('quoteBody').innerHTML = '';
 }
 
 /* ================= EVENTS ================= */
@@ -609,7 +762,7 @@ $('search').addEventListener('input', render);
 $('showroomFilter').addEventListener('change', render);
 $('dateFilter').addEventListener('change', render);
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (quote) closeQuote(); else closeSheet(); } });
 
 $('showPass').addEventListener('click', () => {
   const hidden = $('password').type === 'password';
