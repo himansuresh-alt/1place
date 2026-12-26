@@ -3146,9 +3146,29 @@ function renderCategories(){
   "Jewellery": "https://sfjmpdtcxiszcfofgstb.supabase.co/storage/v1/object/public/yourbridge-homepage/yourbridge/categories/jewellery.webp"
  };
 
- const all = [
+const CATEGORY_DISPLAY_ORDER = [
+  "Home Appliances",
+  "Electronics & Technology",
+  "Automobile",
+  "Furniture",
+  "Home Interior",
+  "Jewellery",
+  "Construction & Building"
+];
+
+const mainCategories = categories
+  .filter(category => !category.parent_id)
+  .sort((a, b) => {
+    const aIndex = CATEGORY_DISPLAY_ORDER.indexOf(a.name);
+    const bIndex = CATEGORY_DISPLAY_ORDER.indexOf(b.name);
+
+    return (aIndex === -1 ? 999 : aIndex) -
+           (bIndex === -1 ? 999 : bIndex);
+  });
+
+const all = [
   { id: null, name: "All" },
-  ...categories.filter(category => !category.parent_id)
+  ...mainCategories
 ];
 
  $("categoryTrack").innerHTML = all.map(c => {
