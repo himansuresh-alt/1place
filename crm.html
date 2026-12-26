@@ -134,6 +134,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .thumbs img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .thumbs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff}
 .bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:#e4f8d8;border-radius:16px;padding:14px;font-size:13px;line-height:1.6;margin-top:14px}
+.login-stack{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px}
+.login-stack .login-card{width:100%;margin:0}
+.teaser{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
 </style>
 </head>
 
@@ -141,7 +144,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
 <!-- LOGIN -->
 <main id="loginView">
-  <form class="login-card" id="loginForm">
+  <div class="login-stack">
+  <form class="login-card" id="shopForm">
+    <div class="logo"><b>1</b>PLACE CRM</div>
+    <p>Showroom login</p>
+    <label for="shopSelect">Showroom</label>
+    <select class="input" id="shopSelect"><option value="">Choose your showroom</option></select>
+    <label for="shopPass">Password</label>
+    <input class="input" id="shopPass" type="password" autocomplete="current-password" placeholder="Enter password">
+    <button class="main-btn">Open my leads →</button>
+    <p style="font-size:12px;margin-top:10px">Pudhu showroom? / Password marandhaacha? 1PLACE office-la link kelunga.</p>
+    <button type="button" class="chip" id="officeBtn">1PLACE office login</button>
+  </form>
+  <form class="login-card hidden" id="loginForm">
     <div class="logo"><b>1</b>PLACE CRM</div>
     <p>Sign in to see and respond to your customer enquiries.</p>
 
@@ -166,6 +181,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <button class="main-btn" id="loginBtn">Open my leads →</button>
     <div class="error hidden" id="notice" role="alert"></div>
   </form>
+  <div class="login-card hidden" id="teaserCard">
+    <b>Latest customer enquiries</b>
+    <p>Respond panna showroom login pannunga</p>
+    <div id="teasers"></div>
+  </div>
+  </div>
 </main>
 
 <!-- DASHBOARD -->
@@ -246,7 +267,11 @@ const EMAILS = {
 const STATUSES = ['New','Contacted','Follow-up','Won','Lost'];
 
 // Showroom secret link: crm.html?k=...
-const LINK = new URLSearchParams(location.search).get('k');
+const SHOP_KEY = 'shopSession';
+const urlKey = new URLSearchParams(location.search).get('k');
+let savedKey = null;
+try { savedKey = localStorage.getItem(SHOP_KEY); } catch {}
+const LINK = urlKey || savedKey;
 let uploadKey = '';
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY,
@@ -399,6 +424,11 @@ async function login(event) {
 }
 
 async function logout() {
+  if (LINK) {
+    try { localStorage.removeItem(SHOP_KEY); } catch {}
+    location.replace(location.pathname);
+    return;
+  }
   clearInterval(state.timer);
   state = freshState();
   closeSheet();
@@ -833,19 +863,71 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && state.category) loadEnquiries();
 });
 
+/* ================= SHOWROOM LOGIN ================= */
+
+function enterShop(key) {
+  try { localStorage.setItem(SHOP_KEY, key); }
+  catch { location.replace(location.pathname + '?k=' + key); return; }
+  location.replace(location.pathname);
+}
+
+async function loadPublic() {
+  const [shops, leads] = await Promise.all([db.rpc('yb_login_shops'), db.rpc('yb_public_teasers')]);
+  (shops.data || []).forEach(s => $('shopSelect').add(new Option([s.name, s.area].filter(Boolean).join(' · '), s.id)));
+  if (!leads.data?.length) return;
+  $('teasers').innerHTML = leads.data.map(t => `<div class="teaser">
+    <b>${esc(t.product || 'Enquiry')}</b>
+    <span>${esc(t.pincode || '')} · ${new Date(t.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short' })}</span></div>`).join('');
+  $('teaserCard').classList.remove('hidden');
+}
+
+async function shopLogin(event) {
+  event.preventDefault();
+  const id = $('shopSelect').value, pass = $('shopPass').value;
+  if (!id || !pass) { toast('Showroom, password rendum venum'); return; }
+  const { data, error } = await db.rpc('yb_shop_login', { p_shop: id, p_password: pass });
+  if (error || !data) { toast('Login aagala. Internet check pannunga'); return; }
+  if (data.error) { toast(data.error); return; }
+  enterShop(data.token);
+}
+
+function showSetPassword(name) {
+  $('loginView').innerHTML = `<form class="login-card" id="setForm">
+    <div class="logo"><b>1</b>PLACE CRM</div>
+    <p><strong>${esc(name)}</strong><br>Unga password set pannunga (6 letters-ku mela)</p>
+    <label for="newPass">New password</label>
+    <input class="input" id="newPass" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="newPass2">Password again</label>
+    <input class="input" id="newPass2" type="password" autocomplete="new-password" required>
+    <button class="main-btn">Set password →</button></form>`;
+  $('setForm').onsubmit = async event => {
+    event.preventDefault();
+    const pass = $('newPass').value;
+    if (pass !== $('newPass2').value) { toast('Rendu password-um onna illa'); return; }
+    const { data, error } = await db.rpc('yb_shop_set_password', { p_k: LINK, p_password: pass });
+    if (error || !data) { toast('Set aagala. Office-a contact pannunga'); return; }
+    enterShop(data);
+  };
+}
+
 async function openLink() {
   $('loginForm').classList.add('hidden');
   try {
     const { data, error } = await db.rpc('yb_link_info', { p_k: LINK });
     if (error) throw error;
-    if (!data) { document.body.innerHTML = '<div class="empty">Indha link work aagaadhu. 1PLACE office-la pudhu link kelunga.</div>'; return; }
+    if (!data) {
+      // pazhaya / cancel aana link: login page-kku
+      if (LINK === savedKey) { try { localStorage.removeItem(SHOP_KEY); } catch {} }
+      location.replace(location.pathname);
+      return;
+    }
+    if (data.need_password) { showSetPassword(data.name); return; }
     uploadKey = data.upload_key;
     state.category = data.name;
     $('showroomFilter').innerHTML = '<option value="ALL">All enquiries</option>';
     await loadEnquiries(true);
     $('title').textContent = document.title = data.name;
     $('showroomFilter').classList.add('hidden');
-    $('logoutBtn').classList.add('hidden');
     $('loginView').classList.add('hidden');
     $('appView').classList.remove('hidden');
     state.timer = setInterval(() => loadEnquiries(), REFRESH_MS);
@@ -858,6 +940,9 @@ async function openLink() {
 // Refresh pannalum login appadiye irukkum
 (async () => {
   if (LINK) return openLink();
+  $('shopForm').onsubmit = shopLogin;
+  $('officeBtn').onclick = () => $('loginForm').classList.toggle('hidden');
+  loadPublic().catch(console.error);
   const { data } = await db.auth.getSession();
   if (!data.session) return;
   try { await verifyAndOpen(data.session.user); }

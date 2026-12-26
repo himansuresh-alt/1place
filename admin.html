@@ -181,6 +181,7 @@ h3{font:800 17px "Bricolage Grotesque";margin:0 0 14px}
 }
 .drag{touch-action:none;cursor:grab;font-size:22px;padding:8px 6px;user-select:none;-webkit-user-select:none}
 .item.dragging{outline:2px solid var(--o);background:#fff7ef}
+#arrangeList .item,#arrangeList .actions{flex-wrap:wrap}
 </style>
 </head>
 
@@ -777,7 +778,38 @@ db.auth.getSession().then(({data,error}) => {
 // LOAD DATABASE TABLES
 // =====================================
 
+var crmLinks = {};
+
+async function loadCrmLinks(){
+ const {data,error} = await db.rpc("yb_admin_links");
+ if(error){ console.error(error); return; }
+ crmLinks = Object.fromEntries(data.map(l => [l.showroom_id, l.token]));
+}
+
+function sendCrmLink(button){
+ const id = button.closest(".item").dataset.id;
+ const s = showrooms.find(x => String(x.id) === id);
+ if(crmLinks[id] === "SET"){ toast("Password set aayirukku. Marandhutaa 'New link' amukkunga"); return; }
+ if(!crmLinks[id]){ toast("Link varala. showroom_links.sql run pannunga"); return; }
+ let n = String(s.whatsapp || s.phone || "").replace(/\D/g,"").slice(-10);
+ n = n.length === 10 ? "91" + n : "";
+ const text = `${s.name} - 1PLACE CRM\nUngaloda private link (veliya share pannaadheenga):\nhttps://1place.in/crm.html?k=${crmLinks[id]}`;
+ window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`,"_blank");
+}
+
+async function newCrmLink(button){
+ if(!button.dataset.sure){ button.dataset.sure = "1"; button.textContent = "Confirm?"; return; }
+ const id = button.closest(".item").dataset.id;
+ const {error} = await db.rpc("yb_admin_new_link",{p_showroom:id});
+ if(error){ toast(error.message); return; }
+ await loadCrmLinks();
+ button.textContent = "New link";
+ delete button.dataset.sure;
+ toast("Pazhaya link cancel. Pudhu link anuppunga");
+}
+
 async function refreshAll(){
+ loadCrmLinks();
  try{
   const [c,s,b,p] = await Promise.all([
    db.from("yb_categories").select("*").order("display_order"),
@@ -911,6 +943,8 @@ function renderArrange(){
    <div class="actions">
     <button class="btn light" onclick="moveTop(this)">⬆ Top</button>
     <button class="btn light" onclick="editArranged(this)">Edit</button>
+    <button class="btn light" onclick="sendCrmLink(this)">🔗 Send CRM link</button>
+    <button class="btn light" onclick="newCrmLink(this)">New link</button>
    </div>
   </div>`).join("") || "<p class='hint'>Indha category-la showroom illa.</p>";
 }
