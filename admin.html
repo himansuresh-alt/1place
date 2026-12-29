@@ -1450,6 +1450,12 @@ async function deleteItem(type, id) {
 // CUSTOMER ENQUIRIES
 // =====================================
 
+async function setEnquiryStatus(id, status){
+ const {data,error} = await db.from("yb_enquiries").update({enquiry_status:status}).eq("id",id).select("id");
+ toast(error || !data?.length ? "Status not saved. Check admin update permission." : "Status: " + status);
+ await loadEnquiries();
+}
+
 async function loadEnquiries(){
  const {data,error,count} = await db.from("yb_enquiries")
   .select("*",{count:"exact"})
@@ -1477,6 +1483,10 @@ async function loadEnquiries(){
       <small>Address: ${esc(x.customer_address)}</small>
 
       <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
+      <small>Tracking: 1P-${esc(String(x.id).slice(-6).toUpperCase())}${x.status_updated_at ? " · Updated " + esc(new Date(x.status_updated_at).toLocaleString("en-IN")) : ""}</small>
+      <select aria-label="Enquiry status" onchange="setEnquiryStatus('${x.id}', this.value)">
+        ${["New","Contacted","Follow-up","Won","Lost"].map(v => `<option ${v === (x.enquiry_status || "New") ? "selected" : ""}>${v}</option>`).join("")}
+      </select>
     </div>
 
     <button

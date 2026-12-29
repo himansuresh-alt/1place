@@ -713,13 +713,20 @@ function openSheet(id) {
     <h3>Update status</h3>
     <div class="wrap-chips" id="statusButtons">
       ${STATUSES.map(s => `<button class="chip ${s === r.status ? 'on' : ''}">${s}</button>`).join('')}
-    </div>`;
+    </div>
+    <p>👁 Customer tracking page-la indha status theriyum.</p>
+    <button class="chip" id="trackShare">📍 Send tracking link</button>`;
 
   $('closeSheet').onclick = closeSheet;
   $('quoteBtn').onclick = () => customerNumber(r) ? openQuote(r) : toast('Customer number varala. SQL run panni refresh pannunga');
   $('couponBtn').onclick = () => showCoupon(r);
   [...$('statusButtons').children].forEach((button, i) => button.onclick = () => setStatus(r, STATUSES[i]));
   afterSheet(r);
+  $('trackShare').onclick = () => {
+    const n = String(customerNumber(r) || '').replace(/\D/g, '').slice(-10);
+    if (n.length !== 10) return toast('Customer number illa');
+    window.open('https://wa.me/91' + n + '?text=' + encodeURIComponent('Unga enquiry status inga paakalaam: https://1place.in/?track=1'), '_blank');
+  };
   $('sheet').classList.remove('hidden');
 }
 

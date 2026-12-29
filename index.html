@@ -2358,12 +2358,9 @@ body.modal-open{overflow:hidden}
   <span>✉</span>
   Enquiry
 </a>
-  <a href="#brandsSection">
-
-    <span>✦</span>
-
-    Brands
-
+  <a href="#" onclick="openTrack(); return false;">
+    <span>◎</span>
+    Track
   </a>
 
 </nav>
@@ -4248,7 +4245,7 @@ async function submitEnquiry(event) {
 
     $("enquiryForm").reset();
     closeEnquiry();
-    toast("Enquiry submitted successfully!");
+    openTrack(true);
 
   } catch (error) {
 
@@ -4490,5 +4487,80 @@ function startBannerSlider() {
   </span>
 
   </a>
+<style>
+.tk-card{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.tk-top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.tk-badge{padding:4px 10px;border-radius:20px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;white-space:nowrap}
+.tk-badge.won{background:#dcfce7;color:#166534}.tk-badge.lost{background:#eee;color:#555}
+.tk-meta{font-size:13px;color:var(--mut)}
+.tk-step{border-left:3px solid var(--line);padding:2px 0 10px 12px;color:var(--mut)}
+.tk-step.done{border-color:#16a34a;color:#15803d;font-weight:800}
+.tk-step small{display:block;font-weight:400}
+.tk-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:3px 0}
+.tk-help{display:block;text-align:center;margin-top:8px;padding:10px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none}
+</style>
+<div class="modal" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trackTitle">
+ <div class="modal-card">
+  <div class="modal-head"><div><h2 id="trackTitle">Track your enquiry</h2><p class="hint" id="trackHint"></p></div>
+   <button class="close" type="button" onclick="closeTrack()" aria-label="Close">×</button></div>
+  <form id="trackForm" onsubmit="trackEnquiry(event)" novalidate>
+   <div class="field"><label for="trackPhone">Mobile number</label><input id="trackPhone" type="tel" inputmode="numeric" maxlength="10"></div>
+   <div class="field"><label for="trackPin">Pincode used in enquiry</label><input id="trackPin" type="text" inputmode="numeric" maxlength="6"></div>
+   <button type="submit" class="submit">Track / Refresh</button>
+  </form>
+  <div id="trackResult" aria-live="polite"></div>
+ </div>
+</div>
+<script>
+let trackTimer=null;
+function openTrack(sent){
+  let c={};try{c=JSON.parse(localStorage.getItem("ybContact"))||{}}catch{}
+  $("trackPhone").value=c.phone||"";$("trackPin").value=c.pincode||"";$("trackResult").innerHTML="";
+  $("trackHint").textContent=sent?"Enquiry sent. The showroom will contact you. Status updates show here.":"Enter the number and pincode you used.";
+  $("trackModal").classList.add("open");document.body.classList.add("modal-open");
+  if(c.phone&&c.pincode)trackEnquiry();
+  clearInterval(trackTimer);
+  trackTimer=setInterval(()=>{if($("trackResult").querySelector(".tk-card"))trackEnquiry(null,true)},30000);
+}
+function closeTrack(){
+  if(!$("trackModal").classList.contains("open"))return;
+  clearInterval(trackTimer);$("trackModal").classList.remove("open");document.body.classList.remove("modal-open");
+}
+function trackDate(v){return v?new Date(v).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):""}
+function trackCard(r){
+  const all=String(r.product_name||"Enquiry").split("|").map(x=>x.trim()).filter(Boolean);
+  const shop=(all.find(x=>x.startsWith("Showroom:"))||"Showroom: 1Place team").slice(9).trim();
+  const parts=all.filter(x=>x!=="Source: Common"&&!x.startsWith("Showroom:"));
+  if(["HOT","WARM","COLD"].includes(parts[0]))parts.shift();
+  const product=parts.shift()||"Enquiry";
+  const status=String(r.status||"New"),low=status.toLowerCase();
+  const level={new:0,contacted:1,"follow-up":2,won:3,lost:3}[low]??0;
+  const steps=[["Enquiry received","Your request is saved"],["Showroom contacted you","Price and product details"],
+    ["Follow-up","Visit or decision pending"],[low==="lost"?"Enquiry closed":"Completed",low==="lost"?"You can send a new enquiry any time":"Thank you"]];
+  const ref="1P-"+String(r.id).slice(-6).toUpperCase();
+  const msg=encodeURIComponent("Hi 1Place, I need help with enquiry "+ref+" ("+product+", "+shop+")");
+  const rows=parts.map(x=>{const i=x.indexOf(":");const k=i>0?x.slice(0,i):"Note";
+    return `<div class="tk-row"><span class="tk-meta">${esc(k==="Buy"?"Needed":k==="Call"?"Call time":k)}</span><strong>${esc(i>0?x.slice(i+1).trim():x)}</strong></div>`}).join("");
+  return `<div class="tk-card">
+   <div class="tk-top"><div><strong>${esc(shop)}</strong><div class="tk-meta">${esc(product)}</div></div>
+   <span class="tk-badge ${low==="won"?"won":low==="lost"?"lost":""}">${esc(low==="new"?"Waiting for call":low==="won"?"Completed":low==="lost"?"Closed":status)}</span></div>
+   <p class="tk-meta">${ref} · Sent ${esc(trackDate(r.created_at))}${r.updated_at?"<br>Updated "+esc(trackDate(r.updated_at)):""}</p>
+   ${steps.map((x,i)=>`<div class="tk-step ${i<=level?"done":""}">${x[0]}<small>${x[1]}</small></div>`).join("")}
+   <details><summary>Your enquiry details</summary>${rows}<div class="tk-row"><span class="tk-meta">Area</span><strong>${esc(r.area||"")}</strong></div></details>
+   <a class="tk-help" target="_blank" rel="noopener" href="https://wa.me/${YOURBRIDGE_WHATSAPP_NUMBER}?text=${msg}">Need help? WhatsApp 1Place</a></div>`;
+}
+async function trackEnquiry(e,quiet){
+  e?.preventDefault();
+  const phone=$("trackPhone").value.replace(/\D/g,""),pin=$("trackPin").value.trim(),box=$("trackResult");
+  if(phone.length!==10||!/^\d{6}$/.test(pin)){box.textContent="Enter a 10 digit mobile number and 6 digit pincode.";return}
+  if(!quiet)box.textContent="Checking...";
+  const {data,error}=await db.rpc("yb_track_enquiry",{p_phone:phone,p_pincode:pin});
+  if(error){console.error(error);if(!quiet)box.textContent="Couldn't check the status. Please try again.";return}
+  box.innerHTML=data?.length?data.map(trackCard).join(""):"No enquiry found for this number and pincode.";
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTrack()});
+$("trackModal").addEventListener("click",e=>{if(e.target.id==="trackModal")closeTrack()});
+if(new URLSearchParams(location.search).has("track"))openTrack();
+</script>
 </body>
 </html>
