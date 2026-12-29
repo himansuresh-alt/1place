@@ -694,6 +694,10 @@ let cmsRows = [];
 let toastTimer = null;
 let activeCmsSection = "hero";
 
+const isCommon = x => !x.showroom_id || String(x.product_name).includes("Source: Common");
+const cleanProduct = x => String(x.product_name || "").split("|").map(p => p.trim())
+ .filter(p => p !== "Source: Common" && !p.startsWith("Showroom:")).join(" | ");
+
 const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
  "&":"&amp;",
  "<":"&lt;",
@@ -1336,7 +1340,8 @@ if(type === "showroom"){
   const assignedCategory = categories.find(c => c.id === data.category_id);
   const parentId = assignedCategory?.parent_id || "";
 
-  $("showroomMainCategory").value = parentId;
+  // main category-la neraya irukka showroom-kum category kaattanum
+  $("showroomMainCategory").value = parentId || data.category_id || "";
   updateShowroomSubcategories(parentId ? data.category_id : "");
 
   const preview = $("showroomImagePreview");
@@ -1446,8 +1451,8 @@ async function deleteItem(type, id) {
 // =====================================
 
 async function loadEnquiries(){
- const {data,error} = await db.from("yb_enquiries")
-  .select("*")
+ const {data,error,count} = await db.from("yb_enquiries")
+  .select("*",{count:"exact"})
   .order("created_at",{ascending:false})
   .limit(200);
 
@@ -1457,15 +1462,15 @@ async function loadEnquiries(){
  }
 
  enquiries = data || [];
- $("nEnquiries").textContent = enquiries.length;
+ $("nEnquiries").textContent = count ?? enquiries.length;
 
  $("enquiryList").innerHTML = enquiries.map(x => `
   <div class="item">
 
     <div class="iteminfo">
-      <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
+      <strong>${esc(x.customer_name)} · ${esc(cleanProduct(x))}</strong>
 
-      <small>${esc(showrooms.find(s => s.id === x.showroom_id)?.name || "Showroom")}</small>
+      <small>${esc(showrooms.find(s => s.id === x.showroom_id)?.name || "No showroom")}${isCommon(x) ? " · Common enquiry" : ""}</small>
 
       <small>Phone: ${esc(x.customer_phone)}</small>
 
@@ -1610,7 +1615,7 @@ async function openDistributionCategory(categoryId) {
 
     const { data, error } = await db
       .from("yb_enquiries")
-      .select("showroom_id")
+      .select("showroom_id,product_name,customer_phone,created_at")
 .in("category_id", categoryIds);
 
     if (error) throw error;
@@ -1643,9 +1648,9 @@ async function openDistributionCategory(categoryId) {
       </div>
     `).join("");
 
-    const commonCount = (data || []).filter(
-      x => !x.showroom_id
-    ).length;
+    // oru common enquiry pala shop-ku copy aagum: oru thadava mattum ennu
+    const commonCount = new Set((data || []).filter(isCommon)
+      .map(x => x.customer_phone + x.created_at)).size;
 
     const commonHTML = commonCount ? `
       <div class="item">
@@ -1760,20 +1765,28 @@ async function openDistributionCommonEnquiries() {
       .from("yb_enquiries")
       .select("*")
       .in("category_id", categoryIds)
-      .is("showroom_id", null)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
 
-    box.innerHTML = (data || []).map(x => `
+    const groups = new Map();
+    (data || []).filter(isCommon).forEach(x => {
+      const key = x.customer_phone + x.created_at;
+      const g = groups.get(key) || { ...x, shops: [] };
+      const shop = showrooms.find(s => s.id === x.showroom_id);
+      if (shop) g.shops.push(`${shop.name} (${x.enquiry_status || "New"})`);
+      groups.set(key, g);
+    });
+
+    box.innerHTML = [...groups.values()].map(x => `
       <div class="item">
         <div class="iteminfo">
-          <strong>${esc(x.customer_name)} · ${esc(x.product_name)}</strong>
+          <strong>${esc(x.customer_name)} · ${esc(cleanProduct(x))}</strong>
           <small>Phone: ${esc(x.customer_phone)}</small>
           <small>Address: ${esc(x.customer_address)}</small>
           <small>Area: ${esc(x.customer_area)} · Pincode: ${esc(x.customer_pincode)}</small>
           <small>Enquiry Type: ${esc(x.enquiry_type || "General")}</small>
-          <small>Enquiry Status: ${esc(x.enquiry_status || "New")}</small>
+          <small>Shops: ${esc(x.shops.join(", ") || "Yaarukkum pogala")}</small>
         </div>
       </div>
     `).join("") || "<p class='hint'>No common enquiries found.</p>";

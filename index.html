@@ -4077,6 +4077,23 @@ function setupEscapeClose() {
 
 // Automobile / Bikes-la same subcategory mattum, matha idathula same main category
 const STRICT_SUB = ["automobile", "bikes"];
+const ALLOW_COMPARE = false; // true panna customer vera showrooms-um select pannalam
+
+// Common enquiry yaarukku poganum: same category, andha product virkkura showrooms
+function commonShops(categoryId, product) {
+  const lower = c => String(c?.name || "").trim().toLowerCase();
+  return showrooms.filter(s => {
+    const own = categories.find(c => String(c.id) === String(s.category_id));
+    if (!own) return false;
+    let main = categories.find(c => String(c.id) === String(own.parent_id)) || own;
+    if (lower(main) === "cars") main = categories.find(c => lower(c) === "automobile") || main;
+    if (String(main.id) !== String(categoryId)) return false;
+    if (String(own.id) === String(main.id)) return true;
+    const known = SUB_MAP[norm(own.name.trim())]
+      || Object.keys(ENQUIRY_CONFIG[lower(main)] || {}).filter(p => norm(p) === norm(own.name));
+    return !known.length || known.includes(product);
+  });
+}
 
 function suggestGroup(s) {
   const own = categories.find(c => String(c.id) === String(s.category_id));
@@ -4090,10 +4107,17 @@ function suggestGroup(s) {
 
 function renderSuggest(shop) {
   $("suggestBox")?.remove();
-  if (!shop) return;
+  if (!shop) {
+    const box = document.createElement("div");
+    box.id = "suggestBox";
+    box.innerHTML = `<label class="sg-consent"><input type="checkbox" id="shareOk">
+      <span>I agree that matching showrooms may call or WhatsApp me.</span></label>`;
+    document.querySelector('#enquiryForm .step[data-step="3"]').appendChild(box);
+    return;
+  }
   const group = suggestGroup(shop);
   const near = s => (s.area && s.area === shop.area ? 0 : 1);
-  const others = !group ? [] : showrooms
+  const others = !ALLOW_COMPARE || !group ? [] : showrooms
     .filter(s => s.id !== shop.id && s.is_active !== false && suggestGroup(s) === group)
     .sort((a, b) => near(a) - near(b));
 
@@ -4107,7 +4131,7 @@ function renderSuggest(shop) {
     ${others.length > 5 ? `<input type="search" class="sg-search" placeholder="Search showroom or area" aria-label="Search showroom">` : ""}
     <div class="sg-list"></div>` : "") +
     `<label class="sg-consent"><input type="checkbox" id="shareOk">
-      <span>I agree that <b></b> and the showrooms I select may contact me on WhatsApp.</span></label>`;
+      <span>I agree that <b></b>${others.length ? " and the showrooms I select" : ""} may call or WhatsApp me.</span></label>`;
   box.querySelector(".sg-consent b").textContent = shop.name || "this showroom";
 
   others.forEach(s => {
@@ -4177,9 +4201,11 @@ async function submitEnquiry(event) {
     : form.when === "This month" ? "WARM" : "COLD";
   const model = $("enqModel").value.trim();
 
-  if (activeShowroom && !$("shareOk")?.checked) { toast("Please tick the WhatsApp contact permission"); return; }
+  if (!$("shareOk")?.checked) { toast("Please tick the contact permission"); return; }
   const shops = activeShowroom ? [activeShowroom, ...[...document.querySelectorAll("#suggestBox .suggest:checked")]
-    .map(i => showrooms.find(s => String(s.id) === i.value))] : [null];
+    .map(i => showrooms.find(s => String(s.id) === i.value))] : commonShops(form.categoryId, form.product);
+  const isCommon = !activeShowroom;
+  if (!shops.length) shops.push(null); // matching showroom illana office-ku
 
   // CRM-la product name column-la ella details-um varum
   const summaryFor = shop => [
@@ -4189,7 +4215,8 @@ async function submitEnquiry(event) {
     ...Object.entries(form.details).map(([k, v]) => `${k}: ${v}`),
     model && `Note: ${model}`,
     `Buy: ${form.when}`,
-    `Call: ${form.call}`
+    `Call: ${form.call}`,
+    isCommon && "Source: Common"
   ].filter(Boolean).join(" | ");
 
   const button = $("enquirySubmit");

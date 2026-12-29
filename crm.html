@@ -151,7 +151,7 @@ body{transition:background .2s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body.dark .lead,body.dark .stat,body.dark .empty,body.dark .sheet-card,body.dark .chip,body.dark .input,body.dark .tools .input,body.dark .panel{background:var(--card);color:var(--ink)}
 body.dark .chip.on{background:var(--brand);border-color:var(--brand);color:#14123a}
-body.dark .btn:not(.wa):not(.respond),body.dark .badge:not(.HOT):not(.WARM):not(.COLD):not(.won){background:var(--soft);color:var(--ink)}
+body.dark .btn:not(.wa):not(.respond):not(.call),body.dark .badge:not(.HOT):not(.WARM):not(.COLD):not(.won){background:var(--soft);color:var(--ink)}
 body.dark .lead .btn.respond,body.dark .main-btn{background:#5b3fd6;color:#fff}
 body.dark .bubble{background:#173526;color:#e6fff0}
 body.dark #loginView{color:#14123a}
@@ -360,7 +360,9 @@ function showError(message) {
 
 // Website format: "HOT | TV | Brand: Sony | Buy: This week"
 function parseLead(row) {
-  const parts = String(row.product_name || 'General Enquiry').split('|').map(p => p.trim()).filter(Boolean);
+  const all = String(row.product_name || 'General Enquiry').split('|').map(p => p.trim()).filter(Boolean);
+  const common = row.showroom_id == null || all.includes('Source: Common');
+  const parts = all.filter(p => p !== 'Source: Common' && !/^Showroom:/i.test(p));
   const heat = ['HOT','WARM','COLD'].includes(parts[0]) ? parts.shift() : '';
   const product = parts.shift() || 'General Enquiry';
   const details = parts.map(p => {
@@ -369,7 +371,7 @@ function parseLead(row) {
   });
   const status = STATUSES.find(s => s.toLowerCase() === String(row.enquiry_status || 'New').toLowerCase())
     || row.enquiry_status;
-  return { ...row, key: String(row.id ?? row.enquiry_id ?? ''), heat, product, details, status };
+  return { ...row, key: String(row.id ?? row.enquiry_id ?? ''), heat, product, details, status, common };
 }
 
 const minutesOld = row => Math.floor((Date.now() - new Date(row.created_at)) / 60000);
@@ -584,7 +586,7 @@ function baseRows() {
   if (days !== 'all') from.setDate(from.getDate() - (Number(days) - 1));
 
   return state.rows.filter(r => {
-    if (showroom === 'COMMON' && r.showroom_id != null) return false;
+    if (showroom === 'COMMON' && !r.common) return false;
     if (!['ALL','COMMON'].includes(showroom) && String(r.showroom_id) !== showroom) return false;
     if (days !== 'all' && new Date(r.created_at) < from) return false;
     return !query || [r.customer_name, r.customer_area, r.customer_pincode, r.showroom_name, r.product_name]
@@ -648,7 +650,7 @@ function render() {
         </div>
         <div class="product">${esc(r.product)}</div>
         <div class="meta">${esc(detailText(r))}</div>
-        <div class="meta">📍 ${esc(area(r))} · ${esc(r.showroom_name || 'Common')}</div>
+        <div class="meta">📍 ${esc(area(r))} · ${esc(r.showroom_name || 'Common')}${r.common && r.showroom_name ? ' · Common enquiry' : ''}</div>
         <div class="meta ${isLate(r) ? 'late' : ''}">${isLate(r) ? '⏰ Waiting · ' : ''}${ago(r)}</div>
       </button>
       <div class="quick">
@@ -680,6 +682,7 @@ function openSheet(id) {
     ['Enquiry type', r.enquiry_type],
     ['Area', area(r)],
     ['Showroom', r.showroom_name || 'Common enquiry'],
+    ['Source', r.common ? 'Common enquiry' : 'Shop enquiry'],
     ['Received', new Date(r.created_at).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })]
   ].filter(([, v]) => v);
 
@@ -694,7 +697,8 @@ function openSheet(id) {
     </div>
     <div class="info">${info.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
 
-    <div class="quick" style="grid-template-columns:1fr">
+    <div class="quick" style="grid-template-columns:${direct ? '1fr 1fr' : '1fr'}">
+      ${direct ? `<a class="btn call" href="${esc(callLink(r))}">📞 Call</a>` : ''}
       <button class="btn wa" id="quoteBtn">WhatsApp</button>
     </div>
 
@@ -1110,7 +1114,8 @@ async function loadPublic() {
   const [shops, leads] = await Promise.all([db.rpc('yb_login_shops'), db.rpc('yb_public_teasers')]);
   (shops.data || []).forEach(s => $('shopSelect').add(new Option([s.name, s.area].filter(Boolean).join(' · '), s.id)));
   if (!leads.data?.length) return;
-  $('teasers').innerHTML = leads.data.map(t => `<div class="teaser">
+  const unique = [...new Map(leads.data.map(t => [[t.product, t.pincode, t.created_at].join('|'), t])).values()];
+  $('teasers').innerHTML = unique.map(t => `<div class="teaser">
     <b>${esc(t.product || 'Enquiry')}</b>
     <span>${esc(t.pincode || '')} · ${new Date(t.created_at).toLocaleDateString('en-IN', { day:'2-digit', month:'short' })}</span></div>`).join('');
   $('teaserCard').classList.remove('hidden');
